@@ -3,13 +3,15 @@ import os
 import re
 import json
 import html
+import base64
 import hashlib
+from pathlib import Path
+from datetime import datetime
 import pandas as pd
 import streamlit as st
 import streamlit.components.v1 as components
 import plotly.express as px
 import plotly.graph_objects as go
-from datetime import datetime
 
 try:
     from docx import Document
@@ -39,10 +41,40 @@ CCI_NAVY_HOVER = "#162A4A"     # درجة تمرير متناسقة مع الخ�
 CCI_GOLD_BRIGHT = "#FBBF24"    # لون ذهبي مشرق في الوضع العادي
 CCI_WHITE_ACTIVE = "#FFFFFF"   # لون أبيض واضح عند المرور / الضغط / التحديد
 CCI_BG = "#F8FAFC"             # خلفية ناعمة
-UI_CSS_VERSION = "cci-tabs-v21"
+UI_CSS_VERSION = "cci-tabs-v22"
 
-# خط عربي مجاني واضح وثابت للمواقع الإلكترونية عبر Google Fonts
-APP_FONT = "'Cairo', 'Tajawal', 'Readex Pro', system-ui, -apple-system, sans-serif"
+APP_FONT = "'Bahij TheSansArabic', Tahoma, 'Segoe UI', Arial, sans-serif"
+PLOT_FONT = "Bahij TheSansArabic, Tahoma, Arial, sans-serif"
+
+FONT_FILES = {
+    400: "static/fonts/Bahij_TheSansArabic-Plain.woff2",
+    700: "static/fonts/Bahij_TheSansArabic-Bold.woff2",
+}
+FONT_EMBED = False   # اجعلها True إذا لم تعمل الاستضافة الساكنة (تضمين الخط داخل الصفحة)
+
+
+@st.cache_resource
+def _font_b64(path: str) -> str:
+    return base64.b64encode(Path(path).read_bytes()).decode()
+
+
+def build_font_face_css() -> str:
+    css = ""
+    for weight, path in FONT_FILES.items():
+        if not os.path.exists(path):
+            continue
+        if FONT_EMBED:
+            src = f"url(data:font/woff2;base64,{_font_b64(path)}) format('woff2')"
+        else:
+            src = f"url('app/{path}') format('woff2')"
+        css += (
+            f"@font-face {{ font-family: 'Bahij TheSansArabic'; src: {src}; "
+            f"font-weight: {weight}; font-style: normal; font-display: block; }}\n"
+        )
+    return css
+
+
+FONT_FACE_CSS = build_font_face_css()
 
 
 def clean_text(text) -> str:
@@ -715,62 +747,6 @@ TABS_GUARD_JS = """
   var WHITE = '%WHITE%';
   var SEL = '[role="tablist"] [role="tab"]';
 
-  /* ضمان تحميل خط Cairo و Tajawal في الصفحة الأم لمنع أي خط غير مفهوم */
-  try {
-    if (!P.document.getElementById('cci-google-font-cairo')) {
-      var fontLink = P.document.createElement('link');
-      fontLink.id = 'cci-google-font-cairo';
-      fontLink.rel = 'stylesheet';
-      fontLink.href = 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap';
-      P.document.head.appendChild(fontLink);
-    }
-  } catch (e) {}
-
-  /* صوت نقرة خفيف وناعم جداً ("تك" خفيفة) عند الضغط على أي مفتاح أو عنصر تفاعلي */
-  function playSoftTickSound() {
-    try {
-      var AudioCtx = P.AudioContext || P.webkitAudioContext || W.AudioContext || W.webkitAudioContext;
-      if (!AudioCtx) return;
-      if (!P.__cciAudioCtx) {
-        P.__cciAudioCtx = new AudioCtx();
-      }
-      var ctx = P.__cciAudioCtx;
-      if (ctx.state === 'suspended') {
-        ctx.resume().catch(function () {});
-      }
-      var now = ctx.currentTime;
-      var osc = ctx.createOscillator();
-      var gain = ctx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(680, now);
-      osc.frequency.exponentialRampToValueAtTime(220, now + 0.025);
-
-      gain.gain.setValueAtTime(0.0008, now);
-      gain.gain.linearRampToValueAtTime(0.022, now + 0.004);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.028);
-
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + 0.032);
-    } catch (e) {}
-  }
-
-  if (!P.__cciSoftSoundAttached) {
-    P.__cciSoftSoundAttached = true;
-    P.document.addEventListener('pointerdown', function (ev) {
-      var target = ev.target && ev.target.closest ? ev.target.closest('button, [role="tab"], [data-cci-tab], summary, a, input[type="checkbox"], input[type="radio"]') : null;
-      if (target) {
-        playSoftTickSound();
-      }
-    }, { passive: true });
-    P.document.addEventListener('keydown', function (ev) {
-      if (ev.key === 'Enter' || ev.key === ' ') {
-        playSoftTickSound();
-      }
-    }, { passive: true });
-  }
-
   function setColor(el, c) {
     el.style.setProperty('color', c, 'important');
     el.style.setProperty('-webkit-text-fill-color', c, 'important');
@@ -920,6 +896,168 @@ TABS_GUARD_JS = """
 })();
 """
 
+SOUND_JS = r"""
+(function () {
+  var W = window, D = document;
+  if (W.__cciSound && W.__cciSound.dispose) { try { W.__cciSound.dispose(); } catch (e) {} }
+
+  /* ===== إعدادات يمكنك تعديلها ===== */
+  var VOLUME = 0.6;                      // من 0 إلى 1
+  var MAP = { tab: 'tin', card: 'whoosh', summary: 'pop', download: 'pop', button: 'tick', control: 'tick' };
+  var STORE_KEY = 'cci_sound_enabled';
+  var MIN_GAP_MS = 45;
+
+  var ctx = null, master = null, noiseBuf = null, lastAt = 0, unlocked = false;
+
+  function enabled() { try { return W.localStorage.getItem(STORE_KEY) !== '0'; } catch (e) { return true; } }
+  function setEnabled(v) { try { W.localStorage.setItem(STORE_KEY, v ? '1' : '0'); } catch (e) {} }
+
+  function getCtx() {
+    if (!ctx) {
+      var AC = W.AudioContext || W.webkitAudioContext;
+      if (!AC) return null;
+      ctx = new AC();
+      master = ctx.createGain();
+      master.gain.value = VOLUME;
+      master.connect(ctx.destination);
+    }
+    if (ctx.state === 'suspended') {
+      var p = ctx.resume();
+      if (p && p.catch) p.catch(function () {});
+    }
+    return ctx;
+  }
+
+  function unlock() {
+    if (unlocked) return;
+    var c = getCtx();
+    if (!c) return;
+    try {
+      var b = c.createBuffer(1, 1, 22050), s = c.createBufferSource();
+      s.buffer = b; s.connect(master); s.start(0);
+      unlocked = true;
+    } catch (e) {}
+  }
+
+  function env(g, t, peak, dur) {
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(peak, 0.0002), t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  }
+
+  function tone(type, f0, f1, t, dur, peak, lp) {
+    var o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
+    o.type = type;
+    o.frequency.setValueAtTime(f0, t);
+    if (f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur * 0.8);
+    f.type = 'lowpass'; f.frequency.value = lp || 4000;
+    env(g, t, peak, dur);
+    o.connect(f); f.connect(g); g.connect(master);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+
+  var SOUNDS = {
+    tick: function (t) { tone('sine', 1900, 750, t, 0.05, 0.16, 3500); },
+    pop:  function (t) { tone('sine', 560, 240, t, 0.09, 0.20, 2500); },
+    tin:  function (t) { tone('sine', 1320, 1320, t, 0.22, 0.10, 5000); tone('sine', 1980, 1980, t, 0.16, 0.05, 6000); },
+    whoosh: function (t) {
+      if (!noiseBuf) {
+        var n = Math.floor(ctx.sampleRate * 0.3);
+        noiseBuf = ctx.createBuffer(1, n, ctx.sampleRate);
+        var d = noiseBuf.getChannelData(0);
+        for (var i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+      }
+      var s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+      s.buffer = noiseBuf;
+      f.type = 'bandpass'; f.Q.value = 1.1;
+      f.frequency.setValueAtTime(350, t);
+      f.frequency.exponentialRampToValueAtTime(2600, t + 0.2);
+      env(g, t, 0.14, 0.24);
+      s.connect(f); f.connect(g); g.connect(master);
+      s.start(t); s.stop(t + 0.28);
+    }
+  };
+
+  function play(name) {
+    if (!enabled()) return;
+    var now = Date.now();
+    if (now - lastAt < MIN_GAP_MS) return;
+    lastAt = now;
+    var c = getCtx();
+    if (!c || !SOUNDS[name]) return;
+    try { SOUNDS[name](c.currentTime + 0.001); } catch (e) {}
+  }
+
+  var SEL = 'button, [role="tab"], [role="button"], [role="option"], .home-section-card, summary, ' +
+            '[data-baseweb="select"], label[data-baseweb="radio"], label[data-baseweb="checkbox"]';
+
+  function classify(el) {
+    if (el.closest('#cci-sound-toggle')) return null;
+    if (el.closest('[role="tab"]')) return MAP.tab;
+    if (el.closest('.home-section-card')) return MAP.card;
+    if (el.closest('summary')) return MAP.summary;
+    if (el.closest('.stDownloadButton, [data-testid="stDownloadButton"]')) return MAP.download;
+    if (el.closest('button, [role="button"]')) return MAP.button;
+    return MAP.control;
+  }
+
+  function handle(target) {
+    if (!target || !target.closest) return;
+    var el = target.closest(SEL);
+    if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true') return;
+    var name = classify(el);
+    if (name) play(name);
+  }
+
+  function onDown(ev) { unlock(); handle(ev.target); }
+  function onKey(ev) {
+    if (ev.key !== 'Enter' && ev.key !== ' ') return;
+    handle(D.activeElement);
+  }
+
+  function buildToggle() {
+    var old = D.getElementById('cci-sound-toggle');
+    if (old) old.remove();
+    var b = D.createElement('button');
+    b.id = 'cci-sound-toggle';
+    b.type = 'button';
+    b.setAttribute('aria-label', 'تشغيل أو كتم أصوات المنصة');
+    b.style.cssText = 'position:fixed;bottom:14px;left:14px;z-index:99999;width:38px;height:38px;' +
+      'border-radius:50%;border:1.5px solid #FBBF24;background:#0A192F;color:#FBBF24;font-size:17px;' +
+      'line-height:1;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.25);padding:0;' +
+      'display:flex;align-items:center;justify-content:center;';
+    function paint() {
+      b.textContent = enabled() ? '🔊' : '🔇';
+      b.title = enabled() ? 'كتم الأصوات' : 'تشغيل الأصوات';
+    }
+    paint();
+    b.addEventListener('click', function () {
+      var on = !enabled();
+      setEnabled(on);
+      paint();
+      if (on) { unlock(); play('pop'); }
+    });
+    D.body.appendChild(b);
+  }
+
+  D.addEventListener('pointerdown', onDown, true);
+  D.addEventListener('keydown', onKey, true);
+  D.addEventListener('touchend', unlock, true);
+  buildToggle();
+
+  W.__cciSound = {
+    play: play,
+    dispose: function () {
+      D.removeEventListener('pointerdown', onDown, true);
+      D.removeEventListener('keydown', onKey, true);
+      D.removeEventListener('touchend', unlock, true);
+      var old = D.getElementById('cci-sound-toggle');
+      if (old) old.remove();
+    }
+  };
+})();
+"""
+
 
 def inject_tabs_css():
     """يحقن CSS والسكربت في الصفحة الأم ليبقيا فعّالين بعد كل إعادة تشغيل."""
@@ -936,14 +1074,11 @@ def inject_tabs_css():
 
     components.html(
         f"""
-        <head>
-          <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap">
-        </head>
         <script>
         (function() {{
             var doc = window.parent.document;
 
-            doc.querySelectorAll('style[id^="cci-tabs-css-"], script[id^="cci-tabs-guard-"], style[id^="cci-tabs-"]')
+            doc.querySelectorAll('style[id^="cci-tabs-css-"], script[id^="cci-tabs-guard-"], script[id^="cci-sound-"], style[id^="cci-tabs-"]')
                .forEach(function (n) {{ n.remove(); }});
 
             var st = doc.createElement('style');
@@ -955,6 +1090,11 @@ def inject_tabs_css():
             sc.id = 'cci-tabs-guard-{UI_CSS_VERSION}';
             sc.textContent = {json.dumps(guard_js)};
             doc.head.appendChild(sc);
+
+            var ss = doc.createElement('script');
+            ss.id = 'cci-sound-{UI_CSS_VERSION}';
+            ss.textContent = {json.dumps(SOUND_JS)};
+            doc.head.appendChild(ss);
         }})();
         </script>
         """,
@@ -999,7 +1139,7 @@ def sync_session_browser_backup():
 
 CUSTOM_CSS = f"""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&family=Readex+Pro:wght@300;400;500;600;700&display=swap');
+{FONT_FACE_CSS}
 
 /* إخفاء شريط أدوات Streamlit العلوي وأي هامش علوي زائد */
 header,
@@ -1698,7 +1838,7 @@ def build_word_document(title: str, subtitle: str, html_body: str) -> tuple[byte
     fallback_html = f"""
     <html dir="rtl">
     <head><meta charset="utf-8"><title>{title}</title></head>
-    <body style="font-family: 'Cairo', Arial, sans-serif; text-align: right; direction: rtl; line-height: 1.8;">
+    <body style="font-family: 'Bahij TheSansArabic', Tahoma, Arial, sans-serif; text-align: right; direction: rtl; line-height: 1.8;">
         <h1 style="color: #0A192F; text-align: center;">{title}</h1>
         <p style="text-align: center; color: #B45309;">{subtitle}</p>
         <hr>
@@ -2141,7 +2281,7 @@ def render_aacri_result(rec: dict, detail_html: str = ""):
         fig_g = go.Figure(go.Indicator(
             mode="gauge+number",
             value=score,
-            number={"suffix": "%", "font": {"size": 44, "family": "Cairo", "color": CCI_NAVY}},
+            number={"suffix": "%", "font": {"size": 44, "family": PLOT_FONT, "color": CCI_NAVY}},
             gauge={
                 "axis": {"range": [0, 100], "tickwidth": 1},
                 "bar": {"color": CCI_NAVY, "thickness": 0.28},
@@ -2154,7 +2294,7 @@ def render_aacri_result(rec: dict, detail_html: str = ""):
             },
         ))
         fig_g.update_layout(height=235, margin=dict(l=25, r=25, t=15, b=5),
-                            paper_bgcolor="#FFFFFF", font=dict(family="Cairo"))
+                            paper_bgcolor="#FFFFFF", font=dict(family=PLOT_FONT))
         st.plotly_chart(fig_g, use_container_width=True)
 
         bars = ""
@@ -2177,7 +2317,7 @@ def render_aacri_result(rec: dict, detail_html: str = ""):
             name=rec["الدولة"], line_color=CCI_ORANGE_MID, fillcolor="rgba(180,83,9,0.22)"))
         fig_r.update_layout(polar=dict(radialaxis=dict(visible=True, range=[0, 100])),
                             height=340, margin=dict(l=40, r=40, t=20, b=20),
-                            paper_bgcolor="#FFFFFF", font=dict(family="Cairo", size=12), showlegend=False)
+                            paper_bgcolor="#FFFFFF", font=dict(family=PLOT_FONT, size=12), showlegend=False)
         st.plotly_chart(fig_r, use_container_width=True)
 
 
@@ -2438,7 +2578,7 @@ with tab1:
         fig_pie.update_layout(
             title=dict(text="توزيع الأوزان النسبية لمحاور المؤشر وفق التحليل الهرمي AHP", x=0.99, xanchor='right'),
             paper_bgcolor="#FFFFFF",
-            font=dict(family="Cairo", size=13)
+            font=dict(family=PLOT_FONT, size=13)
         )
         st.plotly_chart(fig_pie, use_container_width=True)
 
