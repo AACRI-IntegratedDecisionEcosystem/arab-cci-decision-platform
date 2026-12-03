@@ -43,6 +43,18 @@ CCI_WHITE_ACTIVE = "#FFFFFF"   # لون أبيض واضح عند المرور / 
 CCI_BG = "#F8FAFC"             # خلفية ناعمة
 UI_CSS_VERSION = "cci-tabs-v22"
 
+# ==============================================================================
+# ألوان مستويات الجاهزية الثلاثة في شارت التشخيص المنظومي (Gauge - AACRI)
+# يمكنك تعديل ألوان النطاقات الثلاثة (حرج / متوسط / مرتفع) من هنا لاحقاً
+# ==============================================================================
+GAUGE_LEVEL_COLORS = {
+    "critical": "#E6CCB2",   # نطاق حرج (< 51%): بيج رملي تراثي دافئ متناغم مع الكحلي والبرتقالي
+    "moderate": "#FDE68A",   # نطاق متوسط (51% - 80%): ذهبي كهرماني ناعم متناغم مع الهوية
+    "high":     "#CBD5E1",   # نطاق مرتفع (> 80%): أزرق فضي/كحلي فاتح متناغم مع الأزرق الملكي
+}
+GAUGE_BAR_COLOR = CCI_NAVY           # لون شريط القيمة داخل المقياس
+GAUGE_THRESHOLD_COLOR = CCI_ORANGE_MID  # لون مؤشر العتبة داخل المقياس
+
 APP_FONT = "'Bahij TheSansArabic', Tahoma, 'Segoe UI', Arial, sans-serif"
 PLOT_FONT = "Bahij TheSansArabic, Tahoma, Arial, sans-serif"
 
@@ -2284,13 +2296,13 @@ def render_aacri_result(rec: dict, detail_html: str = ""):
             number={"suffix": "%", "font": {"size": 44, "family": PLOT_FONT, "color": CCI_NAVY}},
             gauge={
                 "axis": {"range": [0, 100], "tickwidth": 1},
-                "bar": {"color": CCI_NAVY, "thickness": 0.28},
+                "bar": {"color": GAUGE_BAR_COLOR, "thickness": 0.28},
                 "steps": [
-                    {"range": [0, 51], "color": "#FECACA"},
-                    {"range": [51, 80], "color": "#FDE68A"},
-                    {"range": [80, 100], "color": "#BBF7D0"},
+                    {"range": [0, 51], "color": GAUGE_LEVEL_COLORS["critical"]},
+                    {"range": [51, 80], "color": GAUGE_LEVEL_COLORS["moderate"]},
+                    {"range": [80, 100], "color": GAUGE_LEVEL_COLORS["high"]},
                 ],
-                "threshold": {"line": {"color": CCI_ORANGE_MID, "width": 4}, "thickness": 0.85, "value": score},
+                "threshold": {"line": {"color": GAUGE_THRESHOLD_COLOR, "width": 4}, "thickness": 0.85, "value": score},
             },
         ))
         fig_g.update_layout(height=235, margin=dict(l=25, r=25, t=15, b=5),
