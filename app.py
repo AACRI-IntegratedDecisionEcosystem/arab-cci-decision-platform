@@ -52,8 +52,8 @@ GAUGE_LEVEL_COLORS = {
     "moderate": "#d44711",   # نطاق متوسط (51% - 80%): ذهبي كهرماني ناعم متناغم مع الهوية
     "high":     "#ec4f13",   # نطاق مرتفع (> 80%): أزرق فضي/كحلي فاتح متناغم مع الأزرق الملكي
 }
-GAUGE_BAR_COLOR = CCI_GOLD_BRIGHT           # لون شريط القيمة داخل المقياس
-GAUGE_THRESHOLD_COLOR = CCI_WHITE_ACTIVE  # لون مؤشر العتبة داخل المقياس
+GAUGE_BAR_COLOR = CCI_ORANGE_DARK           # لون شريط القيمة داخل المقياس
+GAUGE_THRESHOLD_COLOR = CCI_GOLD_BRIGHT  # لون مؤشر العتبة داخل المقياس
 
 APP_FONT = "'Bahij TheSansArabic', Tahoma, 'Segoe UI', Arial, sans-serif"
 PLOT_FONT = "Bahij TheSansArabic, Tahoma, Arial, sans-serif"
