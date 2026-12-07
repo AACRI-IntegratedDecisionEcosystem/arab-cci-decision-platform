@@ -597,7 +597,7 @@ div[data-testid="stTabs"] [data-baseweb="tab-list"] [role="tablist"] {{
         border-radius: 8px !important;
         font-family: {APP_FONT} !important;
         font-weight: 700 !important;
-        font-size: 20px !important;
+        font-size: 16px !important;
         line-height: 1.35 !important;
         text-align: center !important;
         white-space: normal !important;
