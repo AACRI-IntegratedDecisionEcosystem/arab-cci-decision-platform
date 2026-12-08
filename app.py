@@ -41,7 +41,7 @@ CCI_NAVY_HOVER = "#162A4A"     # درجة تمرير متناسقة مع الخ�
 CCI_GOLD_BRIGHT = "#FBBF24"    # لون ذهبي مشرق في الوضع العادي
 CCI_WHITE_ACTIVE = "#FFFFFF"   # لون أبيض واضح عند المرور / الضغط / التحديد
 CCI_BG = "#F8FAFC"             # خلفية ناعمة
-UI_CSS_VERSION = "cci-tabs-v24"
+UI_CSS_VERSION = "cci-tabs-v23"
 
 # ==============================================================================
 # ألوان مستويات الجاهزية الثلاثة في شارت التشخيص المنظومي (Gauge - AACRI)
@@ -1204,48 +1204,13 @@ html, body, [class*="css"] {{
 }}
 
 .stApp p, .stApp label, .stApp li, .stApp td, .stApp th, .stApp h1, .stApp h2, .stApp h3,
-.stApp h4, .stApp h5, .stApp h6, .stApp select, .stApp button, .stApp a {{
+.stApp h4, .stApp h5, .stApp h6, .stApp input, .stApp textarea, .stApp select,
+.stApp button, .stApp a, .stApp div[data-baseweb], .stApp span {{
     font-family: {APP_FONT} !important;
     letter-spacing: 0 !important;
     word-spacing: normal !important;
     font-variant-ligatures: normal !important;
     font-feature-settings: "liga" 1, "calt" 1, "kern" 1 !important;
-}}
-
-/* ضبط حقول الإدخال العادية وكلمات المرور ومنع أي نص مقصوص أو تداخل داخلي */
-.stApp input,
-.stApp textarea {{
-    font-family: {APP_FONT} !important;
-    letter-spacing: 0 !important;
-    word-spacing: normal !important;
-    box-sizing: border-box !important;
-}}
-
-.stApp input[type="password"] {{
-    direction: ltr !important;
-    text-align: left !important;
-    unicode-bidi: normal !important;
-    padding-right: 12px !important;
-    padding-left: 12px !important;
-}}
-
-.stApp input[type="password"]::placeholder {{
-    direction: rtl !important;
-    text-align: right !important;
-    unicode-bidi: isolate !important;
-}}
-
-div[data-testid="stTextInput"] > div > div {{
-    overflow: hidden !important;
-    border-radius: 10px !important;
-    direction: ltr !important;
-}}
-
-div[data-testid="stTextInput"] label {{
-    direction: rtl !important;
-    text-align: right !important;
-    width: 100% !important;
-    display: block !important;
 }}
 
 .stApp {{
@@ -1289,6 +1254,26 @@ div[role="option"] {{
     text-align: right !important;
     letter-spacing: 0 !important;
     word-spacing: normal !important;
+}}
+
+/* إصلاح أيقونة إظهار/إخفاء كلمة المرور في st.text_input(type="password") ومنع قص نصها */
+div[data-testid="stTextInput"] div[data-baseweb="input"] {{
+    overflow: hidden !important;
+}}
+
+div[data-testid="stTextInput"] input[type="password"] {{
+    direction: rtl !important;
+    text-align: right !important;
+}}
+
+div[data-testid="stTextInput"] button[aria-label*="password"],
+div[data-testid="stTextInput"] button[title*="password"],
+div[data-testid="stTextInput"] [data-testid="InputInstructions"],
+div[data-testid="stTextInput"] div[data-baseweb="input"] > div:last-child {{
+    direction: ltr !important;
+    flex-shrink: 0 !important;
+    overflow: visible !important;
+    white-space: nowrap !important;
 }}
 
 /* بطاقات التبويب الرئيسي */
@@ -2047,6 +2032,153 @@ if not st.session_state.authenticated:
                 else:
                     st.error("⚠️ اسم المستخدم أو كلمة المرور غير صحيحة.")
     st.stop()
+
+# ==============================================================================
+# شريط تسجيل الخروج
+# ==============================================================================
+logout_col1, logout_col2 = st.columns([6, 1])
+with logout_col2:
+    if st.button("🚪 تسجيل الخروج", use_container_width=True, type="secondary"):
+        st.session_state.authenticated = False
+        st.session_state.current_user = ""
+        st.query_params.clear()
+        st.rerun()
+
+# ==============================================================================
+# القائمة الرسمية الكاملة للدول العربية
+# ==============================================================================
+ARAB_COUNTRIES = [
+    "الدولة", "جمهورية مصر العربية", "دولة قطر", "المملكة العربية السعودية",
+    "دولة الإمارات العربية المتحدة", "المملكة الأردنية الهاشمية",
+    "المملكة المغربية", "الجمهورية التونسية", "الجمهورية الجزائرية الديمقراطية الشعبية",
+    "سلطنة عمان", "مملكة البحرين", "دولة الكويت", "جمهورية العراق",
+    "الجمهورية اللبنانية", "الجمهورية العربية السورية", "الجمهورية اليمنية",
+    "جمهورية السودان", "ليبيا", "الجمهورية الإسلامية الموريتانية",
+    "جمهورية جيبوتي", "جمهورية الصومال الفيدرالية", "اتحاد جزر القمر", "دولة فلسطين"
+]
+
+def get_colored_score_html(score):
+    if score >= 80:
+        return f"{score}% (أداء مرتفع 🟢)"
+    elif score >= 51:
+        return f"{score}% (أداء متوسط 🟡)"
+    else:
+        return f"{score}% (فجوة هيكلية حرجة 🔴)"
+
+def describe_ti(val):
+    if val >= 80:
+        return f"البنية التقنية المتقدمة للغاية ({val}%) تتيح بيئة عريضة النطاق لتوطين وتشغيل النماذج التوليدية الضخمة."
+    elif val >= 50:
+        return f"البنية التقنية متوسطة الكفاءة ({val}%) وتتطلب ترقية سعات تدفق البيانات ودعم الباند عريض النطاق."
+    else:
+        return f"البنية التقنية تعاني من فجوة هيكلية حرجة ({val}%) تعيق استيعاب البنى التحتية الذكية."
+
+def describe_ed(val):
+    if val >= 80:
+        return f"الديناميكيات الاقتصادية قوية وواعدة ({val}%) مع مساهمة عالية للاقتصاد البرتقالي وصادرات إبداعية مزدهرة."
+    elif val >= 50:
+        return f"الديناميكيات الاقتصادية في نطاق متوازن ({val}%) تستوجب تحفيز تدفقات رأس المال المخاطر للقطاع الإبداعي."
+    else:
+        return f"قصور حاد في الديناميكيات الاقتصادية ({val}%) وضعف في عوائد الصناعات الإبداعية يستوجب حزم طوارئ."
+
+def describe_hc(val):
+    if val >= 80:
+        return f"رأس مال بشري مؤهل وعالي الجاهزية ({val}%) في مهارات هندسة الأوامر والتعامل مع تقنيات 'المبدع المعزز'."
+    elif val >= 50:
+        return f"رأس المال البشري بحاجة لبرامج إعادة تأهيل متوسطة المدى (Upskilling) في ظل تقييم بلغ ({val}%)."
+    else:
+        return f"فجوة حرجة في رأس المال البشري الماهر ({val}%) تهدد باستبعاد الكوادر الوطنية من سوق العمل الرقمي."
+
+def describe_rf(val):
+    if val >= 80:
+        return f"بيئة تنظيمية وتشريعية رصينة ومتقدمة ({val}%) تكفل حماية الملكية الفكرية المشتركة ومعايير الوسم المائي."
+    elif val >= 50:
+        return f"البيئة التشريعية متوسطة الفاعلية ({val}%) وتحتاج لتحديث قوانين المسؤولية القانونية وحماية المصنفات."
+    else:
+        return f"ضعف هيكلي في المنظومة التشريعية والبيئة التنظيمية ({val}%) يعرض الحقوق الإبداعية للقرصنة."
+
+def describe_cd(val):
+    if val >= 80:
+        return f"محددات ثقافية وهوياتية راسخة ({val}%) توفر حصانة رقمية عالية ومحتوى عربياً غنياً بالأرشفة الثلاثية."
+    elif val >= 50:
+        return f"محددات ثقافية متوازنة ({val}%) تتطلب تعزيز المحتوى الرقمي الثقافي والتراثي المتاح بالعربية."
+    else:
+        return f"هشاشة واضحة في المحددات الثقافية الهوياتية ({val}%) تستوجب تفعيل دروع الأمن الثقافي الرقمي."
+
+def get_region_and_features(country_name):
+    gulf_countries = ["دولة قطر", "المملكة العربية السعودية", "دولة الإمارات العربية المتحدة", "سلطنة عمان", "مملكة البحرين", "دولة الكويت"]
+    nile_valley = ["جمهورية مصر العربية", "جمهورية السودان"]
+    north_africa = ["المملكة المغربية", "الجمهورية التونسية", "الجمهورية الجزائرية الديمقراطية الشعبية", "ليبيا", "الجمهورية الإسلامية الموريتانية"]
+    levant = ["المملكة الأردنية الهاشمية", "الجمهورية اللبنانية", "الجمهورية العربية السورية", "دولة فلسطين"]
+
+    if country_name in gulf_countries:
+        return f"تنتمي {country_name} إلى إقليم الخليج العربي (شبه الجزيرة العربية)، وهي منطقة تتميز بكتلة مالية استثمارية واعدة، وسرعات بنية تحتية رقمية فائقة، وتركيز استراتيجي عالٍ على التحول الذكي وقيادة الابتكار التقني."
+    elif country_name in nile_valley:
+        return f"تتمركز {country_name} في إقليم وادي النيل، متسلحة بعمق تاريخي الحضاري فريد، وثقل ديموغرافي بشري كبير، ورأس مال أكاديمي وثقافي عريق يمثل مرتكزاً أساسياً للإنتاج الإبداعي."
+    elif country_name in north_africa:
+        return f"تتوزع {country_name} في نطاق إقليم شمال إفريقيا، متخِذةً من التنوع الثقافي واللغوي المتوسطي والأفريقي جسوراً حية للتواصل الإبداعي وعقد الشراكات العابرة للحدود."
+    elif country_name in levant:
+        return f"ترتبط {country_name} بإقليم بلاد الشام التاريخي، متميزة بتراث إبداعي فكري غني، وشبكات مجتمعية نشطة، وكفاءات بشرية عالية التأهل في مختلف حقول المعرفة والفنون."
+    else:
+        return f"تندرج {country_name} ضمن نطاق العالم العربي الموسع، محتضنةً خصائص جيوستراتيجية وتاريخية فريدة داعمة للتكامل الإقليمي وتجسير مسارات التنمية المستدامة."
+
+if "history_state" not in st.session_state:
+    st.session_state.history_state = []
+if "simulated_results_dict" not in st.session_state:
+    st.session_state.simulated_results_dict = {}
+if "decision_results_dict" not in st.session_state:
+    st.session_state.decision_results_dict = {}
+
+# ==============================================================================
+# الترويسة والشريط الإخباري
+# ==============================================================================
+st.markdown(f"""
+<div class="header-center">
+<h1>نموذج مقترح لتطوير منصة منظومة القرار المتكاملة للسياسات الثقافية والإبداعية العربية</h1>
+<h1>منصة مشكاة</h1>
+<h2>ضمن مخرجات دراسة بحثية مقاربة منهجية لتطوير مهن الصناعات الثقافية والإبداعية العربية في عصر الذكاء الاصطناعي بمنظور التفكير المنظومي</h2>
+</div>
+""", unsafe_allow_html=True)
+
+st.markdown("""
+<div class="ticker-wrap">
+  <div class="ticker">
+    <span class="ticker-item">🏛️ ضمن مخرجات دراسة بحثية مقاربة منهجية لتطوير مهن الصناعات الثقافية والإبداعية العربية في عصر الذكاء الاصطناعي بمنظور التفكير المنظومي</span>
+    <span class="ticker-item">| 📊 مؤشر الجاهزية الذكية المركب (AACRI): الهيكل الهرمي الخماسي والمتغيرات الـ 69</span>
+    <span class="ticker-item">| 📈 محاكي السياسات الاستشرافي العميق لاختبار السيناريوهات الاستراتيجية (Multiple Regression)</span>
+    <span class="ticker-item">| 🛡️ لوحة دعم اتخاذ القرار ولوحة التطعيم الثقافي (Cultural Grafting Canvas)</span>
+    <span class="ticker-item">| 📑 التقرير التنفيذي الموحد للقيادات العليا وإطار دونيلا ميدوز لنقاط الرفع | جميع الحقوق محفوظة للدراسة البحثية © 2026</span>
+  </div>
+</div>
+""", unsafe_allow_html=True)
+
+# ==============================================================================
+# التقسيم الرئيسي إلى التبويبات
+# ==============================================================================
+if st.session_state.current_user == "admin":
+    tab_home, tab1, tab2, tab3, tab4, tab5, tab6, tab_admin = st.tabs([
+        "🏠 الرئيسة",
+        "📊  مؤشر الجاهزية (AACRI)",
+        "📈 محاكي السياسات ",
+        "🛡️ لوحة دعم اتخاذ القرار",
+        "📑 التقرير التنفيذي الموحد",
+        "📚 ملاحق المشروع والوثائق ",
+        "📖 دليل المستخدم الرسمي",
+        "🔒 سجل الزوار والأفراد (Admin)"
+    ])
+else:
+    tab_home, tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
+        "🏠 الرئيسة",
+        "📊  مؤشر الجاهزية (AACRI)",
+        "📈 محاكي السياسات ",
+        "🛡️ لوحة دعم اتخاذ القرار",
+        "📑 التقرير التنفيذي الموحد",
+        "📚 ملاحق المشروع والوثائق ",
+        "📖 دليل المستخدم الرسمي"
+    ])
+    tab_admin = None
+
+inject_tabs_css()
 # ------------------------------------------------------------------------------
 # التبويب الرئيسي: الرئيسة
 # ------------------------------------------------------------------------------
