@@ -32,6 +32,49 @@ st.set_page_config(
     initial_sidebar_state="auto"
 )
 
+# حقن خطوط الويب العربية مباشرة داخل <head> الصفحة الأم (استفادة من كود البنوك)
+components.html(
+    """
+    <script>
+    (function() {
+        var doc = window.parent.document;
+        var head = doc.head || doc.getElementsByTagName('head')[0];
+        if (!head) return;
+
+        doc.documentElement.setAttribute('dir', 'rtl');
+        doc.documentElement.setAttribute('lang', 'ar');
+
+        if (!doc.getElementById('cci-gf-preconnect-1')) {
+            var p1 = doc.createElement('link');
+            p1.id = 'cci-gf-preconnect-1';
+            p1.rel = 'preconnect';
+            p1.href = 'https://fonts.googleapis.com';
+            head.prepend(p1);
+        }
+
+        if (!doc.getElementById('cci-gf-preconnect-2')) {
+            var p2 = doc.createElement('link');
+            p2.id = 'cci-gf-preconnect-2';
+            p2.rel = 'preconnect';
+            p2.href = 'https://fonts.gstatic.com';
+            p2.crossOrigin = 'anonymous';
+            head.prepend(p2);
+        }
+
+        if (!doc.getElementById('cci-gf-arabic-fonts')) {
+            var link = doc.createElement('link');
+            link.id = 'cci-gf-arabic-fonts';
+            link.rel = 'stylesheet';
+            link.href = 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800;900&display=swap';
+            head.prepend(link);
+        }
+    })();
+    </script>
+    """,
+    height=0,
+    width=0,
+)
+
 # الألوان التراثية الرسمية للمنصة وحالات التفاعل
 CCI_ORANGE_DARK = "#78350F"    # برتقالي غامق جداً قاتم
 CCI_ORANGE_MID = "#B45309"      # برتقالي غامق تراثي
@@ -55,8 +98,8 @@ GAUGE_BAR_COLOR = CCI_BG
 GAUGE_THRESHOLD_COLOR = CCI_GOLD_BRIGHT
 
 # استخدام خط عربي موحد ومتصل مع بدائل آمنة لمنع تبعثر أو تقطّع الحروف
-APP_FONT = "'Bahij TheSansArabic', 'Noto Sans Arabic', 'Cairo', 'Tajawal', Tahoma, 'Segoe UI', Arial, sans-serif"
-PLOT_FONT = "Bahij TheSansArabic, Noto Sans Arabic, Cairo, Tahoma, Arial, sans-serif"
+APP_FONT = "'Bahij TheSansArabic', 'Cairo', 'Tajawal', 'Noto Sans Arabic', Tahoma, 'Segoe UI', Arial, sans-serif"
+PLOT_FONT = "Bahij TheSansArabic, Cairo, Tajawal, Noto Sans Arabic, Tahoma, Arial, sans-serif"
 
 FONT_FILES = {
     400: "static/fonts/Bahij_TheSansArabic-Plain.woff2",
@@ -1213,6 +1256,34 @@ html, body, [class*="css"] {{
     font-feature-settings: "liga" 1, "calt" 1, "kern" 1 !important;
 }}
 
+/* معالجة اتجاه وحواف حقول الإدخال وكلمات المرور ومنع تسرب أو تقطّع الحروف/الرموز */
+div[data-testid="stTextInput"],
+div[data-testid="stTextInput"] > div,
+div[data-testid="stTextInput"] div[data-baseweb="input"],
+div[data-testid="stTextInput"] div[data-baseweb="base-input"] {{
+    direction: rtl !important;
+    overflow: hidden !important;
+    border-radius: 10px !important;
+}}
+
+div[data-testid="stTextInput"] input {{
+    direction: rtl !important;
+    unicode-bidi: plaintext !important;
+    text-align: right !important;
+    letter-spacing: 0 !important;
+    word-spacing: normal !important;
+    font-family: {APP_FONT} !important;
+    overflow: hidden !important;
+}}
+
+div[data-testid="stTextInput"] input::placeholder {{
+    direction: rtl !important;
+    text-align: right !important;
+    letter-spacing: 0 !important;
+    word-spacing: normal !important;
+    font-family: {APP_FONT} !important;
+}}
+
 .stApp {{
     background-color: {CCI_BG} !important;
     direction: rtl !important;
@@ -1254,26 +1325,6 @@ div[role="option"] {{
     text-align: right !important;
     letter-spacing: 0 !important;
     word-spacing: normal !important;
-}}
-
-/* إصلاح أيقونة إظهار/إخفاء كلمة المرور في st.text_input(type="password") ومنع قص نصها */
-div[data-testid="stTextInput"] div[data-baseweb="input"] {{
-    overflow: hidden !important;
-}}
-
-div[data-testid="stTextInput"] input[type="password"] {{
-    direction: rtl !important;
-    text-align: right !important;
-}}
-
-div[data-testid="stTextInput"] button[aria-label*="password"],
-div[data-testid="stTextInput"] button[title*="password"],
-div[data-testid="stTextInput"] [data-testid="InputInstructions"],
-div[data-testid="stTextInput"] div[data-baseweb="input"] > div:last-child {{
-    direction: ltr !important;
-    flex-shrink: 0 !important;
-    overflow: visible !important;
-    white-space: nowrap !important;
 }}
 
 /* بطاقات التبويب الرئيسي */
