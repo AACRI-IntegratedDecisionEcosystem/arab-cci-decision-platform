@@ -1262,7 +1262,6 @@ div[data-testid="stTextInput"] > div,
 div[data-testid="stTextInput"] div[data-baseweb="input"],
 div[data-testid="stTextInput"] div[data-baseweb="base-input"] {{
     direction: rtl !important;
-    overflow: hidden !important;
     border-radius: 10px !important;
 }}
 
@@ -1282,6 +1281,14 @@ div[data-testid="stTextInput"] input::placeholder {{
     letter-spacing: 0 !important;
     word-spacing: normal !important;
     font-family: {APP_FONT} !important;
+}}
+
+/* استثناء أزرار وأيقونات إظهار/إخفاء كلمة المرور من فرض الخط العربي أو حجب العرض */
+div[data-testid="stTextInput"] button,
+div[data-testid="stTextInput"] button *,
+[data-testid="InputInstructions"] {{
+    font-family: 'Material Symbols Rounded', 'Material Icons', sans-serif !important;
+    overflow: visible !important;
 }}
 
 .stApp {{
