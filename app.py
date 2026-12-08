@@ -41,22 +41,22 @@ CCI_NAVY_HOVER = "#162A4A"     # درجة تمرير متناسقة مع الخ�
 CCI_GOLD_BRIGHT = "#FBBF24"    # لون ذهبي مشرق في الوضع العادي
 CCI_WHITE_ACTIVE = "#FFFFFF"   # لون أبيض واضح عند المرور / الضغط / التحديد
 CCI_BG = "#F8FAFC"             # خلفية ناعمة
-UI_CSS_VERSION = "cci-tabs-v22"
+UI_CSS_VERSION = "cci-tabs-v23"
 
 # ==============================================================================
 # ألوان مستويات الجاهزية الثلاثة في شارت التشخيص المنظومي (Gauge - AACRI)
-# يمكنك تعديل ألوان النطاقات الثلاثة (حرج / متوسط / مرتفع) من هنا لاحقاً
 # ==============================================================================
 GAUGE_LEVEL_COLORS = {
     "critical": "#8d2f0b",   # نطاق حرج (< 51%): برتقالي غامق
     "moderate": "#d44711",   # نطاق متوسط (51% - 80%): برتقالي فاتح نسبياً
     "high":     "#ec4f13",   # نطاق مرتفع (> 80%): برتقالي فاتح
 }
-GAUGE_BAR_COLOR = CCI_BG           # لون شريط القيمة داخل المقياس
-GAUGE_THRESHOLD_COLOR = CCI_GOLD_BRIGHT  # لون مؤشر العتبة داخل المقياس
+GAUGE_BAR_COLOR = CCI_BG
+GAUGE_THRESHOLD_COLOR = CCI_GOLD_BRIGHT
 
-APP_FONT = "'Bahij TheSansArabic', Tahoma, 'Segoe UI', Arial, sans-serif"
-PLOT_FONT = "Bahij TheSansArabic, Tahoma, Arial, sans-serif"
+# استخدام خط عربي موحد ومتصل مع بدائل آمنة لمنع تبعثر أو تقطّع الحروف
+APP_FONT = "'Bahij TheSansArabic', 'Noto Sans Arabic', 'Cairo', 'Tajawal', Tahoma, 'Segoe UI', Arial, sans-serif"
+PLOT_FONT = "Bahij TheSansArabic, Noto Sans Arabic, Cairo, Tahoma, Arial, sans-serif"
 
 FONT_FILES = {
     400: "static/fonts/Bahij_TheSansArabic-Plain.woff2",
@@ -81,7 +81,7 @@ def build_font_face_css() -> str:
             src = f"url('app/{path}') format('woff2')"
         css += (
             f"@font-face {{ font-family: 'Bahij TheSansArabic'; src: {src}; "
-            f"font-weight: {weight}; font-style: normal; font-display: block; }}\n"
+            f"font-weight: {weight}; font-style: normal; font-display: swap; }}\n"
         )
     return css
 
@@ -94,7 +94,7 @@ def clean_text(text) -> str:
         return str(text)
     t = re.sub(r"<[^>]+>", "", text)
     t = html.unescape(t)
-    t = t.replace("\xa0", " ").replace("\u200b", "")
+    t = t.replace("\xa0", " ").replace("\u200b", "").replace("\ufeff", "")
     return re.sub(r"\s+", " ", t).strip()
 
 
@@ -134,7 +134,6 @@ def axis_counts(dimensions):
 
 # ==============================================================================
 # المصفوفة الهرمية الكاملة لمؤشر الجاهزية الذكية (AACRI - 5 محاور / 69 متغيراً)
-# بأسلوب القوائم المتداخلة لكل محور وبعد أساسي وبعد فرعي ومتغير
 # ==============================================================================
 AACRI_HIERARCHY_MATRIX = [
     [
@@ -597,8 +596,10 @@ div[data-testid="stTabs"] [data-baseweb="tab-list"] [role="tablist"] {{
         border-radius: 8px !important;
         font-family: {APP_FONT} !important;
         font-weight: 700 !important;
-        font-size: 16px !important;
-        line-height: 1.35 !important;
+        font-size: 15.5px !important;
+        line-height: 1.4 !important;
+        letter-spacing: 0 !important;
+        word-spacing: normal !important;
         text-align: center !important;
         white-space: normal !important;
         outline: none !important;
@@ -610,6 +611,8 @@ div[data-testid="stTabs"] [data-baseweb="tab-list"] [role="tablist"] {{
     html body div[data-testid="stTabs"] button[role="tab"] *,
     html body [role="tablist"] [role="tab"] * {{
         white-space: normal !important;
+        letter-spacing: 0 !important;
+        word-spacing: normal !important;
     }}
 }}
 
@@ -669,6 +672,8 @@ div[data-testid="stTabs"] [data-baseweb="tab-list"] [role="tablist"] {{
         font-weight: 700 !important;
         font-size: 13px !important;
         line-height: 1.4 !important;
+        letter-spacing: 0 !important;
+        word-spacing: normal !important;
         text-align: center !important;
         white-space: nowrap !important;
         outline: none !important;
@@ -679,6 +684,8 @@ div[data-testid="stTabs"] [data-baseweb="tab-list"] [role="tablist"] {{
     html body [role="tablist"] [role="tab"] * {{
         white-space: nowrap !important;
         display: inline !important;
+        letter-spacing: 0 !important;
+        word-spacing: normal !important;
     }}
 
     /* إخفاء زر السهم الجانبي التلقائي لـ BaseWeb الذي يغطي التبويبات في الموبايل */
@@ -694,6 +701,8 @@ html body [role="tablist"] [role="tab"] * {{
     font-family: {APP_FONT} !important;
     font-size: inherit !important;
     line-height: inherit !important;
+    letter-spacing: 0 !important;
+    word-spacing: normal !important;
     text-align: center !important;
     margin: 0 !important;
 }}
@@ -750,7 +759,7 @@ TABS_CSS = f"<style id='cci-tabs-{UI_CSS_VERSION}'>{TABS_RULES}</style>"
 TABS_GUARD_JS = """
 (function () {
   var W = window;
-  var P = window;   // السكربت يعمل أصلاً داخل الصفحة الأم
+  var P = window;
   if (W.__cciTabsObserver) { try { W.__cciTabsObserver.disconnect(); } catch (e) {} }
   var BASE_BG = '%BASE_BG%';
   var HOVER_BG = '%HOVER%';
@@ -762,6 +771,8 @@ TABS_GUARD_JS = """
   function setColor(el, c) {
     el.style.setProperty('color', c, 'important');
     el.style.setProperty('-webkit-text-fill-color', c, 'important');
+    el.style.setProperty('letter-spacing', '0', 'important');
+    el.style.setProperty('word-spacing', 'normal', 'important');
   }
 
   function paint(btn, hot) {
@@ -832,13 +843,12 @@ TABS_GUARD_JS = """
     } catch (e) {}
   }
 
-  /* مستمع واحد مفوَّض: لا يتأثر بإعادة رسم Streamlit ولا يحتاج ربطاً لكل بطاقة */
   function cardToIndex(card) {
     var idx = parseInt(card.getAttribute('data-cci-tab'), 10);
     if (!isNaN(idx)) return idx;
     var all = Array.prototype.slice.call(P.document.querySelectorAll('.home-section-card'));
     var pos = all.indexOf(card);
-    return pos >= 0 ? pos + 1 : -1;     // احتياط: ترتيب البطاقة إن حُذفت سمة data
+    return pos >= 0 ? pos + 1 : -1;
   }
   function findCard(ev) {
     return ev.target && ev.target.closest ? ev.target.closest('.home-section-card') : null;
@@ -913,8 +923,7 @@ SOUND_JS = r"""
   var W = window, D = document;
   if (W.__cciSound && W.__cciSound.dispose) { try { W.__cciSound.dispose(); } catch (e) {} }
 
-  /* ===== إعدادات يمكنك تعديلها ===== */
-  var VOLUME = 0.6;                      // من 0 إلى 1
+  var VOLUME = 0.6;
   var MAP = { tab: 'tin', card: 'whoosh', summary: 'pop', download: 'pop', button: 'tick', control: 'tick' };
   var STORE_KEY = 'cci_sound_enabled';
   var MIN_GAP_MS = 45;
@@ -1177,10 +1186,16 @@ iframe[height="0"] {{
     padding: 0 !important;
 }}
 
+/* قواعد أساسية لمنع تبعثر أو تقطّع الحروف العربية وتفعيل وصل الحروف */
 html, body, [class*="css"] {{
     font-family: {APP_FONT} !important;
     direction: rtl !important;
     text-align: right !important;
+    unicode-bidi: isolate !important;
+    letter-spacing: 0 !important;
+    word-spacing: normal !important;
+    font-variant-ligatures: normal !important;
+    font-feature-settings: "liga" 1, "calt" 1, "kern" 1 !important;
     background-color: {CCI_BG} !important;
     margin-top: 0 !important;
     padding-top: 0 !important;
@@ -1190,8 +1205,12 @@ html, body, [class*="css"] {{
 
 .stApp p, .stApp label, .stApp li, .stApp td, .stApp th, .stApp h1, .stApp h2, .stApp h3,
 .stApp h4, .stApp h5, .stApp h6, .stApp input, .stApp textarea, .stApp select,
-.stApp button, .stApp a, .stApp div[data-baseweb] {{
+.stApp button, .stApp a, .stApp div[data-baseweb], .stApp span {{
     font-family: {APP_FONT} !important;
+    letter-spacing: 0 !important;
+    word-spacing: normal !important;
+    font-variant-ligatures: normal !important;
+    font-feature-settings: "liga" 1, "calt" 1, "kern" 1 !important;
 }}
 
 .stApp {{
@@ -1233,6 +1252,8 @@ div[role="listbox"] *,
 div[role="option"] {{
     direction: rtl !important;
     text-align: right !important;
+    letter-spacing: 0 !important;
+    word-spacing: normal !important;
 }}
 
 /* بطاقات التبويب الرئيسي */
@@ -1722,7 +1743,6 @@ st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
 
 EXTRA_CSS = f"""
 <style>
-/* حاويات السكربتات الصفرية لا تترك فراغاً بين العناصر */
 .element-container:has(> iframe[height="0"]),
 div[data-testid="stElementContainer"]:has(> iframe[height="0"]) {{
     position: absolute !important; width: 0 !important; height: 0 !important;
@@ -1850,7 +1870,7 @@ def build_word_document(title: str, subtitle: str, html_body: str) -> tuple[byte
     fallback_html = f"""
     <html dir="rtl">
     <head><meta charset="utf-8"><title>{title}</title></head>
-    <body style="font-family: 'Bahij TheSansArabic', Tahoma, Arial, sans-serif; text-align: right; direction: rtl; line-height: 1.8;">
+    <body style="font-family: {APP_FONT}; text-align: right; direction: rtl; line-height: 1.8;">
         <h1 style="color: #0A192F; text-align: center;">{title}</h1>
         <p style="text-align: center; color: #B45309;">{subtitle}</p>
         <hr>
@@ -1929,7 +1949,6 @@ if "authenticated" not in st.session_state:
 if "current_user" not in st.session_state:
     st.session_state.current_user = ""
 
-# استعادة الجلسة تلقائياً عند عمل Refresh للمتصفح إذا كان رمز الجلسة موجوداً في الرابط
 if not st.session_state.authenticated:
     url_auth = str(st.query_params.get("auth", "")).strip()
     if url_auth == ADMIN_AUTH_TOKEN:
@@ -1946,9 +1965,9 @@ if not st.session_state.authenticated:
         login_container = st.container()
         with login_container:
             st.markdown(f"""
-            <div style="background: #FFFFFF; padding: clamp(18px, 4vw, 30px); border-radius: 16px; border: 2px solid {CCI_ORANGE_MID}; box-shadow: 0 10px 30px rgba(0,0,0,0.1); text-align: right;" dir="rtl">
-                <h2 style="color: {CCI_NAVY}; text-align: center; font-weight: 800; margin-bottom: 10px;">🏛️ منصة منظومة القرار المتكاملة</h2>
-                <p style="color: #475569; text-align: center; font-size: 14px; line-height: 1.6; margin-bottom: 25px;">
+            <div style="background: #FFFFFF; padding: clamp(18px, 4vw, 30px); border-radius: 16px; border: 2px solid {CCI_ORANGE_MID}; box-shadow: 0 10px 30px rgba(0,0,0,0.1); text-align: right; direction: rtl; letter-spacing: 0; word-spacing: normal;" dir="rtl">
+                <h2 style="color: {CCI_NAVY}; text-align: center; font-weight: 800; margin-bottom: 10px; letter-spacing: 0; word-spacing: normal;">🏛️ منصة منظومة القرار المتكاملة</h2>
+                <p style="color: #475569; text-align: center; font-size: 14px; line-height: 1.7; margin-bottom: 25px; letter-spacing: 0; word-spacing: normal;">
                     نموذج تشغيلي ذكي لدعم سياسات الصناعات الثقافية والإبداعية العربية في عصر الذكاء الاصطناعي بمنظور التفكير المنظومي. يرجى تسجيل الدخول للمتابعة.
                 </p>
             </div>
@@ -2114,7 +2133,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # ==============================================================================
-# التقسيم الرئيسي إلى التبويبات (مع إضافة تبويب الرئيسة في المقدمة)
+# التقسيم الرئيسي إلى التبويبات
 # ==============================================================================
 if st.session_state.current_user == "admin":
     tab_home, tab1, tab2, tab3, tab4, tab5, tab6, tab_admin = st.tabs([
@@ -2139,11 +2158,10 @@ else:
     ])
     tab_admin = None
 
-# حقن وتثبيت تنسيق الشريط العلوي بعرض الشاشة الكامل + استعادة التبويب عند التحديث
 inject_tabs_css()
 
 # ------------------------------------------------------------------------------
-# التبويب الرئيسي: الرئيسة (التعريف بالمنصة ومفاتيح الانتقال السريع لأقسامها)
+# التبويب الرئيسي: الرئيسة
 # ------------------------------------------------------------------------------
 with tab_home:
     st.markdown(f"""
@@ -2531,7 +2549,7 @@ with tab1:
                 st.success(f"✅ تم حذف سجل دولة ({country_to_delete}) بنجاح.")
                 st.rerun()
     else:
-        st.info("📂 لا توجد دول مسجلة حتى الآن. قم إجراء التشخيص في الأعلى لتسجيل وترتيب الدول.")
+        st.info("📂 لا توجد دول مسجلة حتى الآن. قم بإجراء التشخيص في الأعلى لتسجيل وترتيب الدول.")
 
     st.markdown("<br>", unsafe_allow_html=True)
 
@@ -3147,7 +3165,7 @@ with tab6:
     st.markdown(f'<div class="footer-copyright">جميع الحقوق محفوظة للدراسة البحثية © 2026</div>', unsafe_allow_html=True)
 
 # ------------------------------------------------------------------------------
-# التبويب السابع: سجل الزوار والأفراد (مخصص للأدمن فقط) - مع استعراض السجلات القديمة
+# التبويب السابع: سجل الزوار والأفراد (مخصص للأدمن فقط)
 # ------------------------------------------------------------------------------
 if st.session_state.current_user == "admin" and tab_admin is not None:
     with tab_admin:
