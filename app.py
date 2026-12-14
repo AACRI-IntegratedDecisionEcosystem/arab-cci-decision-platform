@@ -1248,7 +1248,7 @@ html, body, [class*="css"] {{
 
 .stApp p, .stApp label, .stApp li, .stApp td, .stApp th, .stApp h1, .stApp h2, .stApp h3,
 .stApp h4, .stApp h5, .stApp h6, .stApp input, .stApp textarea, .stApp select,
-.stApp button, .stApp a, .stApp div[data-baseweb] {{
+.stApp button, .stApp a, .stApp div[data-baseweb], .stApp span:not([data-testid="stIconMaterial"]):not(.google-material-icons) {{
     font-family: {APP_FONT} !important;
     letter-spacing: 0 !important;
     word-spacing: normal !important;
@@ -1256,7 +1256,7 @@ html, body, [class*="css"] {{
     font-feature-settings: "liga" 1, "calt" 1, "kern" 1 !important;
 }}
 
-/* حماية مفاتيح وأيقونات Streamlit (مثل expander و Material Icons) من تسرب أسماء الأيقونات أو تراكبها */
+/* حماية مفاتيح وأيقونات Streamlit (مثل expander و Material Icons) من ظهور أسماء الأيقونات كنص أو تراكبها */
 [data-testid="stExpander"] summary {{
     direction: rtl !important;
     display: flex !important;
@@ -1264,25 +1264,26 @@ html, body, [class*="css"] {{
     justify-content: flex-start !important;
     gap: 8px !important;
 }}
-[data-testid="stExpander"] summary svg,
 [data-testid="stExpander"] summary [data-testid="stIconMaterial"],
-[data-testid="stExpander"] summary span:has(svg) {{
-    flex-shrink: 0 !important;
-    font-family: 'Material Symbols Rounded', 'Material Icons', sans-serif !important;
-}}
+[data-testid="stExpander"] summary .google-material-icons,
 [data-testid="stExpander"] summary span[data-testid="stIconMaterial"] {{
+    font-family: 'Material Symbols Rounded', 'Material Icons' !important;
     font-size: 0 !important;
     width: 1.25rem !important;
+    min-width: 1.25rem !important;
     overflow: hidden !important;
+    flex-shrink: 0 !important;
+    direction: ltr !important;
 }}
-[data-testid="stExpander"] summary span[data-testid="stIconMaterial"]::before {{
+[data-testid="stExpander"] summary span[data-testid="stIconMaterial"]::before,
+[data-testid="stExpander"] summary .google-material-icons::before {{
     content: "▾";
     font-size: 16px !important;
     font-family: {APP_FONT} !important;
     line-height: 1 !important;
 }}
-.google-material-icons,
-[data-testid="stIconMaterial"] {{
+[data-testid="stIconMaterial"],
+.google-material-icons {{
     font-family: 'Material Symbols Rounded', 'Material Icons' !important;
 }}
 
@@ -1313,6 +1314,7 @@ div[data-testid="stTextInput"] input::placeholder {{
     font-family: {APP_FONT} !important;
 }}
 
+/* استثناء أزرار وأيقونات إظهار/إخفاء كلمة المرور من فرض الخط العربي أو حجب العرض */
 div[data-testid="stTextInput"] button,
 div[data-testid="stTextInput"] button *,
 [data-testid="InputInstructions"] {{
@@ -2266,3 +2268,1036 @@ else:
     tab_admin = None
 
 inject_tabs_css()
+# ------------------------------------------------------------------------------
+# التبويب الرئيسي: الرئيسة
+# ------------------------------------------------------------------------------
+with tab_home:
+    st.markdown(f"""
+    <div class="home-hero-card" dir="rtl" style="text-align: right;">
+        <h3 style="color: {CCI_NAVY}; font-weight: 800; margin-top: 0; margin-bottom: 10px;">
+            🏛️ مرحباً بك في منصة منظومة القرار المتكاملة للسياسات الثقافية والإبداعية العربية
+        </h3>
+        <p style="color: #1E293B; font-size: 16px; line-height: 1.85; margin-bottom: 10px;">
+            تُعد هذه المنصة نموذجًا تشغيليًا تفاعليًا لدعم صُنّاع القرار والباحثين والخبراء في صياغة وتطوير سياسات <b>الصناعات الثقافية والإبداعية العربية (CCIs)</b> في ظل التحولات المتسارعة للذكاء الاصطناعي التوليدي، مستندةً إلى <b>التفكير المنظومي (Systems Thinking)</b>، والتحليل الهرمي (AHP)، ومؤشر الجاهزية الذكية المركب (AACRI) المبني على خمسة محاور رئيسة و69 متغيراً.
+        </p>
+        <p style="color: #475569; font-size: 15px; line-height: 1.75; margin: 0;">
+            <b>الهدف الاستراتيجي:</b> تمكين «المبدع المعزز»، وحماية الهوية والأمن الثقافي الرقمي، وتحويل التحديات الخوارزمية إلى فرص نمو مستدام للاقتصاد البرتقالي العربي.
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    kpi1, kpi2, kpi3, kpi4 = st.columns(4, gap="medium")
+    with kpi1:
+        st.markdown(f"""
+        <div class="home-kpi-box" dir="rtl">
+            <div class="home-kpi-val">22</div>
+            <div class="home-kpi-lbl">دولة عربية ضمن الإطار الجغرافي</div>
+        </div>
+        """, unsafe_allow_html=True)
+    with kpi2:
+        st.markdown(f"""
+        <div class="home-kpi-box" dir="rtl">
+            <div class="home-kpi-val">5 / 69</div>
+            <div class="home-kpi-lbl">محاور هرمية و69 متغيراً في AACRI</div>
+        </div>
+        """, unsafe_allow_html=True)
+    with kpi3:
+        st.markdown(f"""
+        <div class="home-kpi-box" dir="rtl">
+            <div class="home-kpi-val">{len(st.session_state.history_state)}</div>
+            <div class="home-kpi-lbl">دول مُشخّصة في الجلسة الحالية</div>
+        </div>
+        """, unsafe_allow_html=True)
+    with kpi4:
+        st.markdown(f"""
+        <div class="home-kpi-box" dir="rtl">
+            <div class="home-kpi-val">{len(st.session_state.simulated_results_dict) + len(st.session_state.decision_results_dict)}</div>
+            <div class="home-kpi-lbl">سيناريوهات وتوصيات مُثبّتة</div>
+        </div>
+        """, unsafe_allow_html=True)
+
+    st.markdown("<br>", unsafe_allow_html=True)
+    st.markdown(f"""
+    <div dir="rtl" style="text-align: right; margin-bottom: 14px;">
+        <h3 style="color: {CCI_NAVY}; font-weight: 800; margin: 0;">🧭 أقسام المنصة وآلية العمل المتكاملة</h3>
+        <p style="color: #475569; font-size: 14px; margin-top: 4px;">
+            انقر على أي بطاقة قسم للانتقال المباشر والمرن إليه داخل المنصة:
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    r1_c1, r1_c2, r1_c3 = st.columns(3, gap="medium")
+    with r1_c1:
+        st.markdown("""
+        <div class="home-section-card" data-cci-tab="1" data-tab-target="1" role="button" tabindex="0" dir="rtl" style="text-align: right;">
+            <h4>📊 تشخيص مؤشر الجاهزية (AACRI)</h4>
+            <p>قياس جاهزية الدول العربية عبر خمسة محاور موزونة (البنية التقنية 20%، الاقتصاد 15%، رأس المال البشري 30%، البيئة التشريعية 20%، المحددات الثقافية 15%) مع رسم راداري وترتيب تراكمي وتصدير CSV.</p>
+            <span class="home-section-cta">انتقال مباشر للقسم ⬅️</span>
+        </div>
+        """, unsafe_allow_html=True)
+    with r1_c2:
+        st.markdown("""
+        <div class="home-section-card" data-cci-tab="2" data-tab-target="2" role="button" tabindex="0" dir="rtl" style="text-align: right;">
+            <h4>📈 محاكي السياسات (Policy Simulator)</h4>
+            <p>اختبار السيناريوهات الاستراتيجية (التشاؤمي، المعتدل، الطموح) وضبط نسب التحفيز عبر المحاور الخمسة لاستشراف الأثر المستقبلي وتثبيت ومقارنة السيناريوهات وتصديرها في ملف Word.</p>
+            <span class="home-section-cta">انتقال مباشر للقسم ⬅️</span>
+        </div>
+        """, unsafe_allow_html=True)
+    with r1_c3:
+        st.markdown("""
+        <div class="home-section-card" data-cci-tab="3" data-tab-target="3" role="button" tabindex="0" dir="rtl" style="text-align: right;">
+            <h4>🛡️ لوحة دعم اتخاذ القرار</h4>
+            <p>توليد وتثبيت توصيات سياساتية مخصصة لكل دولة وفق مستوى جاهزيتها، وتفعيل آليات التطعيم الثقافي (Cultural Grafting) وصون الهوية والسيادة الرقمية.</p>
+            <span class="home-section-cta">انتقال مباشر للقسم ⬅️</span>
+        </div>
+        """, unsafe_allow_html=True)
+
+    r2_c1, r2_c2, r2_c3 = st.columns(3, gap="medium")
+    with r2_c1:
+        st.markdown("""
+        <div class="home-section-card" data-cci-tab="4" data-tab-target="4" role="button" tabindex="0" dir="rtl" style="text-align: right;">
+            <h4>📑 التقرير التنفيذي الموحد</h4>
+            <p>دمج مخرجات التشخيص والترتيب الإقليمي والمحاكاة والتوصيات في تقرير تنفيذي موحد للقيادات العليا مع إمكانية تحميله بصيغة مستند Word (.docx) جاهز للعرض.</p>
+            <span class="home-section-cta">انتقال مباشر للقسم ⬅️</span>
+        </div>
+        """, unsafe_allow_html=True)
+    with r2_c2:
+        st.markdown("""
+        <div class="home-section-card" data-cci-tab="5" data-tab-target="5" role="button" tabindex="0" dir="rtl" style="text-align: right;">
+            <h4>📚 ملاحق المشروع والوثائق (PDF)</h4>
+            <p>إتاحة الملاحق العلمية والمنهجية الستة للدراسة (الاستقراء الببليومتري، حلقات السببية CLDs، المصفوفة الإجرائية، المقارنات الزوجية، المعادلات، وبروتوكول الاختبار الميداني).</p>
+            <span class="home-section-cta">انتقال مباشر للقسم ⬅️</span>
+        </div>
+        """, unsafe_allow_html=True)
+    with r2_c3:
+        st.markdown("""
+        <div class="home-section-card" data-cci-tab="6" data-tab-target="6" role="button" tabindex="0" dir="rtl" style="text-align: right;">
+            <h4>📖 دليل المستخدم الرسمي</h4>
+            <p>مرجع إرشادي متكامل يوضح خطوات استخدام المنصة وتفسير مؤشراتها ومخرجاتها للمحكمين والباحثين وصُنّاع السياسات بصيغة PDF.</p>
+            <span class="home-section-cta">انتقال مباشر للقسم ⬅️</span>
+        </div>
+        """, unsafe_allow_html=True)
+
+    st.markdown(f"""
+    <div style="background: #FFFFFF; padding: 18px 22px; border-radius: 12px; border: 1px solid #CBD5E1; border-right: 5px solid {CCI_NAVY}; margin-top: 8px;" dir="rtl">
+        <h4 style="color: {CCI_NAVY}; font-weight: 800; margin-top: 0; margin-bottom: 8px;">⚡ مسار العمل الموصى به داخل المنصة:</h4>
+        <ol style="margin: 0; padding-right: 20px; color: #1E293B; font-size: 14px; line-height: 1.85;">
+            <li>ابدأ من تبويب <b>«تشخيص مؤشر الجاهزية (AACRI)»</b> لاختيار الدولة وتسجيل درجات محاورها الخمسة.</li>
+            <li>انتقل إلى <b>«محاكي السياسات»</b> لاختبار السيناريوهات الاستراتيجية وتثبيت النتائج التراكمية.</li>
+            <li>فعّل <b>«لوحة دعم اتخاذ القرار»</b> لاعتماد التوصيات المخصصة لكل دولة.</li>
+            <li>استخرج <b>«التقرير التنفيذي الموحد»</b> أو استعرض <b>«الملاحق ودليل المستخدم»</b> حسب حاجتك البحثية أو المؤسسية.</li>
+        </ol>
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.markdown(f'<div class="footer-copyright">جميع الحقوق محفوظة للدراسة البحثية © 2026</div>', unsafe_allow_html=True)
+
+
+def render_aacri_result(rec: dict, detail_html: str = ""):
+    score = rec["المؤشر المركب (AACRI)"]
+    label, fg, bg = score_band(score)
+    vals = [
+        rec["البنية التقنية (20%)"],
+        rec["الديناميكيات الاقتصادية (15%)"],
+        rec["رأس المال البشري (30%)"],
+        rec["البيئة التنظيمية والتشريعية (20%)"],
+        rec["المحددات الثقافية والهوياتية (15%)"],
+    ]
+    detail_html = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", detail_html or "")
+
+    with st.container(border=True):
+        st.markdown(flat_html(f"""
+            <div dir="rtl" class="aacri-result-head">
+              <div>
+                <div class="aacri-result-kicker">التشخيص المنظومي · إطار AACRI (69 متغيراً)</div>
+                <div class="aacri-result-country">{rec['الدولة']}</div>
+              </div>
+              <span class="score-chip big" style="color:{fg};background:{bg};">مستوى الجاهزية: {label}</span>
+            </div>
+        """), unsafe_allow_html=True)
+
+        fig_g = go.Figure(go.Indicator(
+            mode="gauge+number",
+            value=score,
+            number={"suffix": "%", "font": {"size": 44, "family": PLOT_FONT, "color": CCI_NAVY}},
+            gauge={
+                "axis": {"range": [0, 100], "tickwidth": 1},
+                "bar": {"color": GAUGE_BAR_COLOR, "thickness": 0.28},
+                "steps": [
+                    {"range": [0, 51], "color": GAUGE_LEVEL_COLORS["critical"]},
+                    {"range": [51, 80], "color": GAUGE_LEVEL_COLORS["moderate"]},
+                    {"range": [80, 100], "color": GAUGE_LEVEL_COLORS["high"]},
+                ],
+                "threshold": {"line": {"color": GAUGE_THRESHOLD_COLOR, "width": 4}, "thickness": 0.85, "value": score},
+            },
+        ))
+        fig_g.update_layout(height=235, margin=dict(l=25, r=25, t=15, b=5),
+                            paper_bgcolor="#FFFFFF", font=dict(family=PLOT_FONT))
+        st.plotly_chart(fig_g, use_container_width=True)
+
+        bars = ""
+        for (_code, name, w, color), v in zip(AXES, vals):
+            bars += (
+                f'<div class="aacri-bar-row"><div class="aacri-bar-head">'
+                f'<span>{name}</span><span>{v}% × {int(w * 100)}% = <b>{v * w:.1f}</b></span></div>'
+                f'<div class="aacri-bar-track"><div class="aacri-bar-fill" '
+                f'style="width:{v}%;background:{color};"></div></div></div>'
+            )
+        st.markdown(f'<div dir="rtl">{bars}</div>', unsafe_allow_html=True)
+
+        if detail_html:
+            st.markdown(f'<div class="aacri-diag-box"><b>التقييم التشخيصي والتفصيل المنظومي:</b><br>{detail_html}</div>',
+                        unsafe_allow_html=True)
+
+        names = [f"{n} ({int(w * 100)}%)" for _c, n, w, _col in AXES]
+        fig_r = go.Figure(go.Scatterpolar(
+            r=vals + vals[:1], theta=names + names[:1], fill="toself",
+            name=rec["الدولة"], line_color=CCI_ORANGE_MID, fillcolor="rgba(180,83,9,0.22)"))
+        fig_r.update_layout(polar=dict(radialaxis=dict(visible=True, range=[0, 100])),
+                            height=340, margin=dict(l=40, r=40, t=20, b=20),
+                            paper_bgcolor="#FFFFFF", font=dict(family=PLOT_FONT, size=12), showlegend=False)
+        st.plotly_chart(fig_r, use_container_width=True)
+
+
+def build_axes_summary_html() -> str:
+    cards = []
+    for axis_id, title, weight, _b, accent, bg_soft, border_soft, dims in AACRI_HIERARCHY_MATRIX:
+        n_dims, n_subs, n_vars = axis_counts(dims)
+        short = title.split(". ", 1)[-1].split(" (وزن")[0]
+        cards.append(
+            f'<div class="aacri-kpi" style="border-top:4px solid {accent};background:{bg_soft};">'
+            f'<div class="aacri-kpi-w" style="color:{accent};">{weight:g}%</div>'
+            f'<div class="aacri-kpi-t">{html.escape(short)}</div>'
+            f'<div class="aacri-kpi-m">{n_dims} أبعاد · {n_subs} فرعية · {n_vars} متغيراً</div></div>'
+        )
+    return '<div class="aacri-kpi-grid">' + "".join(cards) + "</div>"
+
+
+def build_hierarchy_html(target_axis_id: str = "all") -> str:
+    out = ['<div dir="rtl" style="width:100%;">']
+    for axis_id, axis_title, axis_weight, _b, accent, bg_soft, border_soft, dimensions in AACRI_HIERARCHY_MATRIX:
+        if target_axis_id != "all" and axis_id != target_axis_id:
+            continue
+        n_dims, n_subs, n_vars = axis_counts(dimensions)
+        dim_w = axis_weight / n_dims
+
+        out.append(
+            f'<div class="aacri-axis-block" style="border-top:4px solid {accent};">'
+            f'<div class="aacri-axis-header">'
+            f'<span class="aacri-axis-title" style="color:{accent};">{html.escape(axis_title)}</span>'
+            f'<span class="aacri-axis-pill" style="background:{bg_soft};color:{accent};border:1px solid {border_soft};">'
+            f'{n_dims} أبعاد أساسية | {n_subs} فرعية | {n_vars} متغيراً</span></div>'
+        )
+
+        for dim_code, dim_title, sub_dims in dimensions:
+            sub_w = dim_w / len(sub_dims)
+            dim_vars = sum(len(sd[2]) for sd in sub_dims)
+            out.append(
+                f'<details class="aacri-dim-dropdown"><summary>'
+                f'<span class="aacri-dim-summary-right"><span class="aacri-dim-num">{dim_code}</span>'
+                f'<span>البُعد الأساسي: {html.escape(dim_title)}</span></span>'
+                f'<span class="aacri-dim-meta"><span class="aacri-dim-weight-badge">⚖️ {dim_w:.2f}%</span>'
+                f'<span>({len(sub_dims)} فرعية | {dim_vars} متغيراً)</span>'
+                f'<span class="aacri-dim-chevron">▼</span></span></summary>'
+                f'<div class="aacri-dim-body">'
+            )
+            for sd_code, sd_title, variables in sub_dims:
+                var_w = sub_w / len(variables)
+                out.append(
+                    f'<div class="aacri-sub-card" style="border-right-color:{accent};">'
+                    f'<div class="aacri-sub-title-row"><div class="aacri-sub-title-left">'
+                    f'<span class="aacri-sub-code-badge" style="background:{accent};color:#FFFFFF;">{sd_code}</span>'
+                    f'<span class="aacri-sub-name" style="color:{accent};">{html.escape(sd_title)}</span></div>'
+                    f'<span class="aacri-sub-weight-pill">⚖️ <b>{sub_w:.3f}%</b></span></div>'
+                )
+                for var_name, unit_name in variables:
+                    out.append(
+                        f'<div class="aacri-var-item"><span class="aacri-var-label">🔹 {html.escape(clean_text(var_name))}</span>'
+                        f'<span class="aacri-var-badges"><span class="aacri-weight-tag">⚖️ <b>{var_w:.3f}%</b></span>'
+                        f'<span class="aacri-unit-tag" style="background:{bg_soft};color:{accent};border-color:{border_soft};">'
+                        f'{html.escape(clean_text(unit_name))}</span></span></div>'
+                    )
+                out.append('</div>')
+            out.append('</div></details>')
+        out.append('</div>')
+    out.append('</div>')
+    return "".join(out)
+
+
+# ------------------------------------------------------------------------------
+# التبويب الأول: تشخيص مؤشر الجاهزية (AACRI)
+# ------------------------------------------------------------------------------
+with tab1:
+    st.markdown("""
+    <div dir="rtl" style="text-align: right;">
+        <h3>🌐 التشخيص القياسي لمؤشر الجاهزية الذكية للصناعات الثقافية والإبداعية (AACRI)</h3>
+        <p>إمكانية تشخيص الدول العربية المختارة مع تسجيل وثبات النتائج في الجدول التراكمي وإدارة السجلات الموضح أدناه.</p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    col_input, col_result = st.columns([1, 2], gap="large")
+
+    with col_input:
+        st.markdown('<div dir="rtl" style="text-align: right;">', unsafe_allow_html=True)
+        country_sel = st.selectbox("اختر الدولة العربية", ARAB_COUNTRIES, key="t1_country")
+        ti_slider = st.slider("1️⃣ البنية التقنية (وزن 20%)", 0, 100, 68, key="t1_ti")
+        ed_slider = st.slider("2️⃣ الديناميكيات الاقتصادية (وزن 15%)", 0, 100, 70, key="t1_ed")
+        hc_slider = st.slider("3️⃣ رأس المال البشري (وزن 30%)", 0, 100, 72, key="t1_hc")
+        rf_slider = st.slider("4️⃣ البيئة التنظيمية والتشريعية (وزن 20%)", 0, 100, 65, key="t1_rf")
+        cd_slider = st.slider("5️⃣ المحددات الثقافية والهوياتية (وزن 15%)", 0, 100, 82, key="t1_cd")
+
+        calc_clicked = st.button("🚀 احسب وسجل قياس الدولة", use_container_width=True, type="primary")
+        st.markdown('</div>', unsafe_allow_html=True)
+
+    with col_result:
+        st.markdown('<div dir="rtl" style="text-align: right;">', unsafe_allow_html=True)
+        if calc_clicked:
+            if country_sel == "الدولة":
+                st.warning("⚠️ يرجى اختيار دولة عربية حقيقية من القائمة لتنفيذ التشخيص القياسي.")
+            else:
+                weights = {'TI': 0.20, 'ED': 0.15, 'HC': 0.30, 'RF': 0.20, 'CD': 0.15}
+                final_score = round((ti_slider * weights['TI']) + (ed_slider * weights['ED']) + (hc_slider * weights['HC']) + (rf_slider * weights['RF']) + (cd_slider * weights['CD']), 2)
+                score_str_plain = get_colored_score_html(final_score)
+
+                if final_score >= 80:
+                    diagnosis = "🟢 جاهزية متقدمة للغاية نحو السيادة الرقمية والابتكار المستدام وتفعيل 'المبدع المعزز'."
+                    detailed_diag = f"🟢 **جاهزية متقدمة ومستدامة:** إجمالي المؤشر المركب {score_str_plain}. تعكس هذه النتيجة تفوقاً هيكلياً في بيئة العمل، ورأس مال بشري مؤهل للتعامل مع التقنيات التوليدية، وبنية تقنية متطورة تتيح قيادة التحالفات الإقليمية وتوطين النماذج الثقافية الرقمية بكفاءة عالية بما يضمن صون الأمن الثقافي."
+                elif final_score >= 51:
+                    diagnosis = "🟡 جاهزية متوسطة، تتطلب تدخلات استباقية لمعالجة الاختناقات الهيكلية."
+                    detailed_diag = f"🟡 **جاهزية متوسطة تتطلب تدخلاً استباقياً:** إجمالي المؤشر المركب {score_str_plain}. تشير المؤشرات إلى توازن نسبي يواجه بعض الاختناقات الهيكلية في سلاسل القيمة أو التشريعات التنظيمية، مما يستوجب حزم تحفيزية وبرامج إعادة تأهيل (Upskilling & Reskilling) لردم الفجوات القائمة."
+                else:
+                    diagnosis = "🔴 وجود فجوة ذكية هيكلية تستوجب تفعيل محاكي السياسات ولوحة دعم اتخاذ القرار فوراً."
+                    detailed_diag = f"🔴 **فجوة ذكية هيكلية حرجة:** إجمالي المؤشر المركب {score_str_plain}. توضح القراءة الحالية وجود اختناقات عميقة في البنية التحتية والبيئة التشريعية ورأس المال البشري، مما يستوجب تفعيل محاكي السياسات ولوحة التطعيم الثقافي لدعم 'المبدع المعزز' وتفادي الاستلاب الخوارزمي."
+
+                entry = {
+                    "الدولة": country_sel,
+                    "المؤشر المركب (AACRI)": final_score,
+                    "البنية التقنية (20%)": ti_slider,
+                    "الديناميكيات الاقتصادية (15%)": ed_slider,
+                    "رأس المال البشري (30%)": hc_slider,
+                    "البيئة التنظيمية والتشريعية (20%)": rf_slider,
+                    "المحددات الثقافية والهوياتية (15%)": cd_slider,
+                    "التقييم المنظومي": diagnosis
+                }
+
+                updated = False
+                for idx, item in enumerate(st.session_state.history_state):
+                    if item["الدولة"] == country_sel:
+                        st.session_state.history_state[idx] = entry
+                        updated = True
+                        break
+                if not updated:
+                    st.session_state.history_state.append(entry)
+
+                st.session_state.last_aacri = {"country": country_sel, "detail": detailed_diag}
+
+        last = st.session_state.get("last_aacri")
+        rec = None
+        if last:
+            rec = next((r for r in st.session_state.history_state if r["الدولة"] == last["country"]), None)
+        if rec:
+            render_aacri_result(rec, last["detail"])
+        elif not calc_clicked:
+            st.info("📊 يرجى اختيار الدولة وضبط درجات المحاور ثم الضغط على زر الحساب لعرض النتائج والتمثيل الراداري.")
+        st.markdown('</div>', unsafe_allow_html=True)
+
+    st.markdown("---")
+    st.markdown("""
+    <div dir="rtl" style="text-align: right;">
+        <h3>📋 قائمة ترتيب الدول العربية المسجلة</h3>
+    </div>
+    """, unsafe_allow_html=True)
+
+    if st.session_state.history_state:
+        df_history = pd.DataFrame(st.session_state.history_state).sort_values(by="المؤشر المركب (AACRI)", ascending=False).reset_index(drop=True)
+
+        medals = {0: "🥇", 1: "🥈", 2: "🥉"}
+        headers = ["م", "الدولة", "المؤشر المركب", "رأس المال البشري", "البنية التقنية",
+                   "البيئة التنظيمية", "الديناميكيات الاقتصادية", "المحددات الثقافية", "التقييم المنظومي"]
+        rows_html = ""
+        for idx, row in df_history.iterrows():
+            sc = row["المؤشر المركب (AACRI)"]
+            _lbl, fg, bg = score_band(sc)
+            rows_html += (
+                f'<tr><td style="text-align:center;font-weight:bold;">{medals.get(idx, idx + 1)}</td>'
+                f'<td style="font-weight:bold;color:{CCI_NAVY};">{row["الدولة"]}</td>'
+                f'<td><span class="score-chip" style="color:{fg};background:{bg};">{sc}%</span></td>'
+                f'<td>{row["رأس المال البشري (30%)"]}%</td>'
+                f'<td>{row["البنية التقنية (20%)"]}%</td>'
+                f'<td>{row["البيئة التنظيمية والتشريعية (20%)"]}%</td>'
+                f'<td>{row["الديناميكيات الاقتصادية (15%)"]}%</td>'
+                f'<td>{row["المحددات الثقافية والهوياتية (15%)"]}%</td>'
+                f'<td style="font-size:11px;">{row["التقييم المنظومي"]}</td></tr>'
+            )
+        table_html = (
+            '<div dir="rtl" style="width:100%;overflow-x:auto;max-height:340px;">'
+            '<table class="custom-rtl-table"><thead><tr>'
+            + "".join(f"<th>{h}</th>" for h in headers)
+            + "</tr></thead><tbody>" + rows_html + "</tbody></table></div>"
+        )
+        st.markdown(table_html, unsafe_allow_html=True)
+
+        csv_data = df_history.to_csv(index=False).encode('utf-8-sig')
+        st.download_button(
+            label="📥 تحميل جدول ترتيب الدول العربية المسجلة (Excel/CSV)",
+            data=csv_data,
+            file_name="ترتيب_الدول_العربية_AACRI.csv",
+            mime="text/csv",
+            use_container_width=True
+        )
+
+        col_del1, col_del2 = st.columns([2, 1])
+        with col_del1:
+            recorded_countries = [item["الدولة"] for item in st.session_state.history_state]
+            country_to_delete = st.selectbox("اختر دولة من السجل لحذفها", recorded_countries, key="del_country_box")
+        with col_del2:
+            st.markdown("<br>", unsafe_allow_html=True)
+            if st.button("🗑️ حذف الدولة المحددة", use_container_width=True, type="secondary"):
+                st.session_state.history_state = [item for item in st.session_state.history_state if item["الدولة"] != country_to_delete]
+                st.success(f"✅ تم حذف سجل دولة ({country_to_delete}) بنجاح.")
+                st.rerun()
+    else:
+        st.info("📂 لا توجد دول مسجلة حتى الآن. قم بإجراء التشخيص في الأعلى لتسجيل وترتيب الدول.")
+
+    st.markdown("<br>", unsafe_allow_html=True)
+
+    with st.expander("📂 استعراض المصفوفة الهرمية والمحاور والأبعاد والمتغيرات الـ 69 لمؤشر (AACRI)", expanded=False):
+        st.markdown(build_axes_summary_html(), unsafe_allow_html=True)
+        st.markdown(
+            f'<div dir="rtl" style="background:#F8FAFC;border:1px solid #CBD5E1;border-right:4px solid {CCI_ORANGE_MID};'
+            f'border-radius:8px;padding:10px 14px;font-size:13.5px;color:{CCI_NAVY};font-weight:700;margin-bottom:8px;">'
+            f'💡 اضغط على أي <b>بُعد أساسي</b> لفتحه واستعراض الأبعاد الفرعية والمتغيرات ووحدات القياس. '
+            f'الأوزان الفرعية موزعة بالتساوي ضمن كل محور؛ استبدلها بأوزان AHP إن كانت مختلفة.</div>',
+            unsafe_allow_html=True,
+        )
+
+        filter_axis_choice = st.radio(
+            "تصفية العرض حسب المحور الرئيسي:",
+            options=[
+                "🌐 عرض جميع المحاور الخمسة (13 بُعداً أساسياً | 69 متغيراً)",
+                "💻 1. البنية التقنية والتحول الرقمي الإبداعي",
+                "💹 2. الديناميكيات الاقتصادية وسلاسل القيمة الإبداعية",
+                "🧠 3. رأس المال البشري والمهارات التوليدية",
+                "⚖️ 4. البيئة التنظيمية والتشريعية (الحوكمة الرقمية)",
+                "🏛️ 5. المحددات الثقافية والهوياتية والأمن الثقافي",
+            ],
+            horizontal=True,
+            key="aacri_hierarchy_axis_filter",
+        )
+
+        selected_axis_map = {
+            "💻 1. البنية التقنية والتحول الرقمي الإبداعي": "ti",
+            "💹 2. الديناميكيات الاقتصادية وسلاسل القيمة الإبداعية": "ed",
+            "🧠 3. رأس المال البشري والمهارات التوليدية": "hc",
+            "⚖️ 4. البيئة التنظيمية والتشريعية (الحوكمة الرقمية)": "rf",
+            "🏛️ 5. المحددات الثقافية والهوياتية والأمن الثقافي": "cd",
+        }
+        target_axis_id = selected_axis_map.get(filter_axis_choice, "all")
+        st.markdown(build_hierarchy_html(target_axis_id), unsafe_allow_html=True)
+
+        axes_names = [
+            '1. البنية التقنية (20%)',
+            '2. الديناميكيات الاقتصادية (15%)',
+            '3. رأس المال البشري (30%)',
+            '4. البيئة التنظيمية والتشريعية (20%)',
+            '5. المحددات الثقافية والهوياتية (15%)'
+        ]
+        weights_vals = [20, 15, 30, 20, 15]
+        custom_pie_colors = [CCI_NAVY, CCI_ORANGE_DARK, CCI_ORANGE_MID, CCI_ORANGE_LIGHT, "#334155"]
+
+        fig_pie = px.pie(
+            names=axes_names,
+            values=weights_vals,
+            hole=0.4,
+            title="توزيع الأوزان النسبية لمحاور المؤشر وفق التحليل الهرمي AHP",
+            color=axes_names,
+            color_discrete_map=dict(zip(axes_names, custom_pie_colors))
+        )
+        fig_pie.update_layout(
+            title=dict(text="توزيع الأوزان النسبية لمحاور المؤشر وفق التحليل الهرمي AHP", x=0.99, xanchor='right'),
+            paper_bgcolor="#FFFFFF",
+            font=dict(family=PLOT_FONT, size=13)
+        )
+        st.plotly_chart(fig_pie, use_container_width=True)
+
+    st.markdown(f'<div class="footer-copyright">جميع الحقوق محفوظة للدراسة البحثية © 2026</div>', unsafe_allow_html=True)
+
+# ------------------------------------------------------------------------------
+# التبويب الثاني: محاكي السياسات (Policy Simulator)
+# ------------------------------------------------------------------------------
+with tab2:
+    st.markdown("""
+    <div dir="rtl" style="text-align: right;">
+        <h3>🔬 محاكي السياسات الاستشرافي والمتابعة التراكمية للسيناريوهات</h3>
+        <p>استشراف أثر التدخلات الاستثمارية والتقنية عبر النمذجة القياسية ومتغيرات التحفيز الاستراتيجي.</p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    if not st.session_state.history_state:
+        st.warning("يرجى أولاً إدخال بيانات الدولة وحساب مؤشر AACRI في القسم الأول.")
+    else:
+        col_sim_in, col_sim_out = st.columns([1, 2], gap="large")
+
+        with col_sim_in:
+            st.markdown('<div dir="rtl" style="text-align: right;">', unsafe_allow_html=True)
+            recorded_countries_sim = [item["الدولة"] for item in st.session_state.history_state]
+            sim_country_sel = st.selectbox("اختر الدولة للمحاكاة", recorded_countries_sim, key="sim_country")
+            base_aacri_input = st.slider("قيمة المؤشر الافتراضي الحالي", 30.0, 100.0, 68.5, 0.5, key="sim_base")
+
+            scenario_dropdown = st.selectbox("اختر السيناريو الاستراتيجي", [
+                "📉 السيناريو التشاؤمي (غياب التدخل وضعف الاستثمار)",
+                "📊 السيناريو المعتدل / التفاؤلي (استثمارات تقليدية تدريجية)",
+                "🚀 السيناريو الطموح / الاستباقي (إصلاحات هيكلية شاملة وسيادة تقنية)"
+            ], index=1, key="sim_scen")
+
+            var1_tech = st.slider("1️⃣ نسبة الزيادة في البنية التقنية وتوطين النماذج (%)", 0, 50, 20, key="sim_v1")
+            var2_eco = st.slider("2️⃣ نسبة الزيادة في الديناميكيات الاقتصادية (%)", 0, 50, 15, key="sim_v2")
+            var3_hc = st.slider("3️⃣ نسبة الزيادة في رأس المال البشري (%)", 0, 50, 15, key="sim_v3")
+            var4_reg = st.slider("4️⃣ معدل تطوير البيئة التشريعية (%)", 0, 50, 10, key="sim_v4")
+            var5_cult = st.slider("5️⃣ نسبة التوسع في المحددات الثقافية (%)", 0, 50, 25, key="sim_v5")
+
+            run_sim_btn = st.button("📋 إضافة وتثبيت سيناريو الدولة", use_container_width=True, type="primary")
+
+            if st.button("🗑️ مسح وإعادة تعيين استجابات المحاكي", use_container_width=True, type="secondary"):
+                st.session_state.simulated_results_dict = {}
+                st.success("✅ تم مسح جميع سيناريوهات المحاكي بنجاح.")
+                st.rerun()
+
+            sim_body_parts = ["<h3>📋 مقارنة السيناريوهات المثبتة للدول (المختارة):</h3>"]
+            if st.session_state.simulated_results_dict:
+                for k, v in st.session_state.simulated_results_dict.items():
+                    sim_body_parts.append(f"<h4>السيناريو: {k}</h4>")
+                    sim_body_parts.append(v["html"])
+                    sim_body_parts.append(v["deep"])
+            else:
+                sim_body_parts.append("<p>لا توجد سيناريوهات مسجلة حالياً.</p>")
+
+            sim_body_parts.append(
+                "<hr><h3>📈 ملخص النتائج التحليلية التراكمية والمعمقة لكافة أقسام المنصة:</h3>"
+                "<p>يغطي هذا التقرير مخرجات النمذجة القياسية ومتغيرات التحفيز الاستراتيجي لصنّاع القرار.</p>"
+                "<p><b>يُنصح بالمراجعة الدقيقة للقرارات الاستراتيجية</b></p>"
+            )
+            sim_docx_bytes, sim_ext, sim_mime = build_word_document(
+                "تقرير محاكي السياسات الاستشرافي والمتابعة التراكمية",
+                "منصة منظومة القرار المتكاملة للسياسات الثقافية والإبداعية العربية",
+                "\n".join(sim_body_parts),
+            )
+            st.download_button(
+                label="📥 تحميل تقرير محاكي السياسات (Word)",
+                data=sim_docx_bytes,
+                file_name=f"تقرير_محاكي_السياسات{sim_ext}",
+                mime=sim_mime,
+                use_container_width=True
+            )
+
+            st.markdown('</div>', unsafe_allow_html=True)
+
+        with col_sim_out:
+            st.markdown('<div dir="rtl" style="text-align: right;">', unsafe_allow_html=True)
+            if run_sim_btn:
+                if sim_country_sel == "الدولة":
+                    st.warning("⚠️ يرجى اختيار دولة عربية صحيحة أولاً.")
+                else:
+                    base_val = base_aacri_input
+                    t_val, e_val, h_val, r_val, c_val = 68, 70, 72, 65, 82
+                    for item in st.session_state.history_state:
+                        if item["الدولة"] == sim_country_sel:
+                            base_val = item["المؤشر المركب (AACRI)"]
+                            t_val = item["البنية التقنية (20%)"]
+                            e_val = item["الديناميكيات الاقتصادية (15%)"]
+                            h_val = item["رأس المال البشري (30%)"]
+                            r_val = item["البيئة التنظيمية والتشريعية (20%)"]
+                            c_val = item["المحددات الثقافية والهوياتية (15%)"]
+                            break
+
+                    combined_boost = (var1_tech * 0.25) + (var2_eco * 0.15) + (var3_hc * 0.3) + (var4_reg * 0.2) + (var5_cult * 0.1)
+
+                    if scenario_dropdown.startswith("📉"):
+                        simulated_val = max(0.0, base_val * 0.90)
+                        if base_val >= 80:
+                            analysis_text = f"تحذير استباقي لدولة رائدة ({sim_country_sel}): على الرغم من رصيد البنية التقنية ({t_val}%) ورأس المال البشري ({h_val}%)، فإن غياب التدخل الاستثماري سيؤدي إلى تراجع طفيف بنسبة 10% واهتزاز مؤقت في السيادة الرقمية."
+                            action_plan = f"الحفاظ على وتيرة الاستثمار في التشريعات القائمة ({r_val}%) وتجنب الجمود التكنولوجي لضمان بقاء المؤشر ضمن نطاق الأداء المرتفع."
+                        elif base_val >= 51:
+                            analysis_text = f"انكماش هيكلي متوسط لـ ({sim_country_sel}): تشير محاكاة السيناريو التشاؤمي في ظل البنية التقنية البالغة ({t_val}%) والتشريعات ({r_val}%) إلى تفاقم فجوة الإحلال الخوارزمي وهبوط المؤشر المركب."
+                            action_plan = f"تفعيل موازنات الطوارئ الموجهة لدعم رأس المال البشري ({h_val}%) لردم الفجوات المتولدة عن ضعف الاستثمار."
+                        else:
+                            analysis_text = f"أزمة هيكلية حرجة لـ ({sim_country_sel}): قراءة مؤشرات البنية التحتية المتدنية ({t_val}%) ورأس المال المحدود ({h_val}%) تعكس اندثاراً محتملاً للمهن الثقافية بنسبة تفوق 32% في حال غياب الإصلاحات."
+                            action_plan = f"إعلان حالة طوارئ اقتصادية واستثمارية عاجلة لترميم البنية التحتية ورفع سقف البيئة التشريعية المقدرة حالياً بـ ({r_val}%)."
+                    elif scenario_dropdown.startswith("📊"):
+                        simulated_val = min(100.0, base_val * (1 + (combined_boost * 0.0022)))
+                        if base_val >= 80:
+                            analysis_text = f"استقرار تطوري مستدام لـ ({sim_country_sel}): استناداً إلى توازن المحددات الثقافية ({c_val}%) وديناميكيات السوق البرتقالي ({e_val}%)، يتحقق نمو تدريجي مستقر نحو ريادة الابتكار."
+                            action_plan = f"مواصلة برامج التحفيز التقليدي وتوسيع دائرة الشراكات الإقليمية للاستفادة القصوى من رصيد الكوادر البشرية ({h_val}%)."
+                        elif base_val >= 51:
+                            analysis_text = f"تقدم ملحوظ لـ ({sim_country_sel}): نجاح تدريجي في ترشيد استخدام الأدوات التوليدية، دعم مهارات 'المبدع المعزز'، وتقليص الفجوة المهنية استناداً إلى ({c_val}%)."
+                            action_plan = f"توسيع برامج إعادة التأهيل المستمر (Upskilling & Reskilling) واعتماد حزم تحفيزية تستهدف الاقتصاد البرتقالي ({e_val}%)."
+                        else:
+                            analysis_text = f"تعافي تدريجي بطيء لـ ({sim_country_sel}): تساهم الحزم التقليدية في تقليص جزء من الفجوة الهيكلية الحرجة، متحسنة بمقدار طفيف بفضل المحددات الثقافية ({c_val}%)."
+                            action_plan = f"مضاعفة التدريب المعتمد للكوادر للتعويض عن ضعف البنية التقنية الأساسية ({t_val}%) وتأهيل سوق العمل الإبداعي."
+                    else:
+                        simulated_val = min(100.0, base_val * (1 + (combined_boost * 0.0042)))
+                        if base_val >= 80:
+                            analysis_text = f"سيادة إقليمية مطلقة لـ ({sim_country_sel}): توظيف البنية التقنية المتقدمة ({t_val}%) والتشريعات المتميزة ({r_val}%) لتحقيق الريادة العالمية وتصدير النماذج الثقافية العربية الموطنة."
+                            action_plan = "قيادة التحالفات التقنية الدولية، إطلاق المنصات السحابية المفتوحة، وترسيخ معايير الوسم المائي العالمية لحماية الهوية."
+                        elif base_val >= 51:
+                            analysis_text = f"قفزة استراتيجية كبرى لـ ({sim_country_sel}): الانتقال الناجح من الفجوة إلى مصاف الدول المتقدمة عبر الإصلاحات الهيكلية الشاملة وتوطين الذكاء الاصطناعي التوليدي."
+                            action_plan = f"تفعيل مخرجات التحليل الهرمي AHP، إنشاء حاضنات تكنولوجية كبرى، واستثمار رأس المال البشري ({h_val}%) لقيادة التحول الرقمي الإبداعي."
+                        else:
+                            analysis_text = f"إصلاح هيكلي جذري لـ ({sim_country_sel}): نجاح غير مسبوق في كسر حاجز الجمود وتحقيق طفرة استثنائية في مؤشر الجاهزية الذكية مدفوعة بالسياسات الاستباقية."
+                            action_plan = f"توجيه التدفقات الاستثمارية نحو قطاع الاتصالات والبنية التقنية ({t_val}%) وتهيئة البيئة التشريعية ({r_val}%) لحماية حقوق المبدعين."
+
+                    simulated_val = round(simulated_val, 2)
+                    delta = round(simulated_val - base_val, 2)
+                    score_str_plain = get_colored_score_html(simulated_val)
+
+                    deep_analysis = f"""
+                    <div style="background: #F8FAFC; padding: 16px; border-radius: 8px; border: 1px solid #CBD5E1; margin-top: 10px;" dir="rtl">
+                        <p style="font-weight: bold; color: {CCI_NAVY}; margin-bottom: 8px; text-align: right;">📊 التشخيص القياسي المخصص والمبني على درجات المحاور لدولة ({sim_country_sel}):</p>
+                        <ul style="margin: 0; padding-right: 20px; color: #1E293B; line-height: 1.8; text-align: right;">
+                            <li><b>1. البنية التقنية:</b> {describe_ti(t_val)}</li>
+                            <li><b>2. الديناميكيات الاقتصادية:</b> {describe_ed(e_val)}</li>
+                            <li><b>3. رأس المال البشري:</b> {describe_hc(h_val)}</li>
+                            <li><b>4. البيئة التنظيمية:</b> {describe_rf(r_val)}</li>
+                            <li><b>5. المحددات الثقافية:</b> {describe_cd(c_val)}</li>
+                        </ul>
+                    </div>
+                    """
+
+                    box_html = f"""
+                    <div dir="rtl" style="text-align: right; background: #FFFFFF; padding: 22px; border-radius: 12px; border: 1.5px solid {CCI_ORANGE_MID}; margin-bottom: 18px; box-shadow: 0 4px 12px rgba(0,0,0,0.06);">
+                      <h3 style="color: {CCI_NAVY}; font-weight: bold; margin-bottom: 8px;">📈 محاكاة دولة: {sim_country_sel} | السيناريو: {scenario_dropdown}</h3>
+                      <p style="font-size: 15px; margin-bottom: 8px;"><b>القيمة المتوقعة للمؤشر:</b> {score_str_plain} (صافي التغير: <span style="font-weight: bold;">{delta:+.2f}</span>)</p>
+                      <div style="background: {CCI_BG}; padding: 12px; border-radius: 8px; border-right: 4px solid {CCI_ORANGE_MID}; margin-top: 10px;">
+                        <p style="margin-bottom: 6px;"><b>🔬 التحليل القياسي:</b> {analysis_text}</p>
+                        <p style="margin: 0 0 8px 0; color: {CCI_ORANGE_MID}; font-weight: bold;">🛠️ خطة التحرك: {action_plan}</p>
+                      </div>
+                    </div>
+                    """
+                    sim_key = f"{sim_country_sel} - {scenario_dropdown}"
+                    st.session_state.simulated_results_dict[sim_key] = {
+                        "html": box_html,
+                        "deep": deep_analysis,
+                        "country": sim_country_sel,
+                        "simulated_val": simulated_val,
+                        "delta": delta,
+                        "scenario": scenario_dropdown,
+                        "analysis_text": analysis_text,
+                        "action_plan": action_plan
+                    }
+
+            if st.session_state.simulated_results_dict:
+                st.markdown("---")
+                st.markdown("<h4>📋 مقارنة السيناريوهات المثبتة للدول:</h4>", unsafe_allow_html=True)
+                for item in st.session_state.simulated_results_dict.values():
+                    st.markdown(item["html"], unsafe_allow_html=True)
+                    st.markdown(item["deep"], unsafe_allow_html=True)
+                    st.markdown("---")
+            else:
+                st.info("📈 قم بضبط الدولة والسيناريو ومتغيرات التحفيز واضغط على زر الإضافة لتثبيت ومتابعة السيناريوهات هنا بغرض المقارنة.")
+            st.markdown('</div>', unsafe_allow_html=True)
+
+    st.markdown("<br>", unsafe_allow_html=True)
+    st.markdown(f'<div class="footer-copyright">جميع الحقوق محفوظة للدراسة البحثية © 2026</div>', unsafe_allow_html=True)
+
+# ------------------------------------------------------------------------------
+# التبويب الثالث: لوحة دعم اتخاذ القرار
+# ------------------------------------------------------------------------------
+with tab3:
+    st.markdown("""
+    <div dir="rtl" style="text-align: right;">
+        <h3>🛡️ لوحة دعم اتخاذ القرار ولوحة التطعيم الثقافي (Cultural Grafting Canvas)</h3>
+        <p>استعراض وتثبيت التوصيات المخصصة لكل دولة مختارة بديناميكية تمنع التكرار وتدعم السيادة الرقمية.</p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    if not st.session_state.history_state:
+        st.warning("يرجى أولاً إدخال بيانات الدولة وحساب مؤشر AACRI في القسم الأول.")
+    else:
+        col_dec_in, col_dec_out = st.columns([1, 2], gap="large")
+
+        with col_dec_in:
+            st.markdown('<div dir="rtl" style="text-align: right;">', unsafe_allow_html=True)
+            recorded_countries_dec = [item["الدولة"] for item in st.session_state.history_state]
+            decision_country_sel = st.selectbox("اختر الدولة لاستعراض التوصيات", recorded_countries_dec, key="dec_country")
+            generate_decision_btn = st.button("📋 إضافة وتثبيت توصيات الدولة المختارة", use_container_width=True, type="primary")
+
+            if st.button("🗑️ مسح وإعادة تعيين لوحة القرار", use_container_width=True, type="secondary"):
+                st.session_state.decision_results_dict = {}
+                st.success("✅ تم مسح جميع توصيات لوحة القرار بنجاح.")
+                st.rerun()
+
+            dec_body_parts = ["<h3>🛡️ تقرير وتوصيات الدول المسجلة:</h3>"]
+            if st.session_state.decision_results_dict:
+                for k, v in st.session_state.decision_results_dict.items():
+                    dec_body_parts.append(
+                        f"<h3>تقرير وتوصيات دولة: {v['country']} (المؤشر المركب: {v['score_str']})</h3>"
+                        f"<p><b>🎯 التوصيات الاستراتيجية الموجهة:</b></p>"
+                        f"<ul><li>{v['recs'][0]}</li><li>{v['recs'][1]}</li></ul>"
+                        f"<p><b>💡 إضافات تحليلية استراتيجية عميقة ومخصصة:</b></p>"
+                        f"<div>{v['deep']}</div>"
+                    )
+            else:
+                dec_body_parts.append("<p>لا توجد توصيات مسجلة حالياً.</p>")
+
+            dec_body_parts.append(
+                "<hr><h3>📈 ملخص النتائج التحليلية التراكمية والمعمقة لكافة أقسام المنصة:</h3>"
+                "<p>تعكس هذه التوصيات متطلبات الأمن الثقافي والسيادة الرقمية ودعم المبدع المعزز.</p>"
+                "<p><b>يُنصح بالمراجعة الدقيقة للقرارات الاستراتيجية</b></p>"
+            )
+            dec_docx_bytes, dec_ext, dec_mime = build_word_document(
+                "تقرير لوحة دعم اتخاذ القرار والتطعيم الثقافي",
+                "منصة منظومة القرار المتكاملة للسياسات الثقافية والإبداعية العربية",
+                "\n".join(dec_body_parts),
+            )
+            st.download_button(
+                label="📥 تحميل تقرير لوحة دعم القرار (Word)",
+                data=dec_docx_bytes,
+                file_name=f"تقرير_لوحة_دعم_القرار{dec_ext}",
+                mime=dec_mime,
+                use_container_width=True
+            )
+
+            st.markdown('</div>', unsafe_allow_html=True)
+
+        with col_dec_out:
+            st.markdown('<div dir="rtl" style="text-align: right;">', unsafe_allow_html=True)
+            if generate_decision_btn:
+                if not st.session_state.history_state or decision_country_sel == "الدولة":
+                    st.warning("⚠️ يرجى أولاً إدخال بيانات الدولة وحساب مؤشر AACRI في القسم الأول.")
+                else:
+                    country_data = next((item for item in st.session_state.history_state if item["الدولة"] == decision_country_sel), None)
+                    if country_data:
+                        score = country_data["المؤشر المركب (AACRI)"]
+                        t_val = country_data["البنية التقنية (20%)"]
+                        e_val = country_data["الديناميكيات الاقتصادية (15%)"]
+                        h_val = country_data["رأس المال البشري (30%)"]
+                        r_val = country_data["البيئة التنظيمية والتشريعية (20%)"]
+                        c_val = country_data["المحددات الثقافية والهوياتية (15%)"]
+                        score_str_plain = get_colored_score_html(score)
+
+                        if score >= 80:
+                            recs_list = [
+                                f"<b>تعزيز ريادة الابتكار الإقليمي لدولة ({decision_country_sel}):</b> توظيف البنية التقنية المتقدمة ({t_val}%) لتصدير النماذج اللغوية الثقافية العربية وتأسيس معايير إقليمية ناظمة.",
+                                f"<b>الحوكمة المتقدمة للذكاء الاصطناعي:</b> استثمار رصيد البيئة التنظيمية ({r_val}%) لقيادة الجهود التشريعية العالمية للوسم المائي وحماية الملكية الفكرية."
+                            ]
+                            deep_analysis_text = f"""
+- توصي منظومة القرار بإنشاء <b>'مجلس سيادي أعلى للذكاء الاصطناعي والثقافة'</b> مستفيدين من رأس المال البشري المتميز المقدر بـ ({h_val}%).
+- تفعيل آليات <b>التطعيم الثقافي (Cultural Grafting)</b> لحماية الهوية عبر استثمار المحددات الثقافية المرتفعة ({c_val}%).
+- خلق شراكات إقليمية استراتيجية مدعومة بالديناميكيات الاقتصادية القوية ({e_val}%) لتمويل الابتكار المفتوح.
+                            """
+                        elif score >= 51:
+                            recs_list = [
+                                f"<b>ردم الفجوة التقنية والبشرية في ({decision_country_sel}):</b> إطلاق حزم برامج إعادة التأهيل السريع بناءً على رصيد رأس المال البشري ({h_val}%).",
+                                f"<b>سد الاختناقات الهيكلية:</b> تطوير أطر البيئة التنظيمية المسجلة عند ({r_val}%) لتحفيز القطاع الإبداعي وحماية المصنفات من القرصنة."
+                            ]
+                            deep_analysis_text = f"""
+- تتطلب صانعة القرار تفعيل <b>'حاضنات الأعمال الإبداعية المشتركة'</b> لرفع كفاءة البنية التقنية البالغة ({t_val}%).
+- توجيه الدعم المالي والاقتصادي نحو الأنشطة البرتقالية لتعقيم الاقتصاد ضد صدمات البطالة التكنولوجية في ضوء ({e_val}%).
+- تعزيز المحتوى الرقمي العربي لتجاوز قصور المحددات الثقافية ({c_val}%).
+                            """
+                        else:
+                            recs_list = [
+                                f"<b>التدخل الاستباقي العاجل لدولة ({decision_country_sel}):</b> معالجة الاختناقات الهيكلية الحادة في البنية التقنية ({t_val}%).",
+                                f"<b>احتواء الاقتصاد غير الرسمي:</b> دمج الأنشطة الإبداعية المستترة ورفع كفاءة البيئة التشريعية ({r_val}%) لتأمين تدفقات استثمارية آمنة."
+                            ]
+                            deep_analysis_text = f"""
+- تفرض الضرورة القصوى استدعاء إطار <b>'التكامل الوظيفي الإقليمي'</b> لتعويض الفجوة في رأس المال البشري ({h_val}%).
+- تنفيذ خطط طوارئ استثمارية لرفع مساهمة الاقتصاد البرتقالي المتدنية ({e_val}%).
+- إطلاق برامج عاجلة للأمن الثقافي وحماية التراث الرقمي لمعالجة هشاشة المحددات الثقافية ({c_val}%).
+                            """
+
+                        st.session_state.decision_results_dict[decision_country_sel] = {
+                            "country": decision_country_sel,
+                            "score_str": score_str_plain,
+                            "recs": recs_list,
+                            "deep": bullets_to_html(deep_analysis_text)
+                        }
+
+            if st.session_state.decision_results_dict:
+                for item in st.session_state.decision_results_dict.values():
+                    card_html = f"""
+                    <div style="background: #FFFFFF; padding: 22px; border-radius: 12px; border: 1.5px solid {CCI_ORANGE_MID}; margin-bottom: 18px; box-shadow: 0 4px 12px rgba(0,0,0,0.06);" dir="rtl">
+                        <h3 style="color: {CCI_NAVY}; font-weight: bold; margin-bottom: 8px; text-align: right;">🛡️ تقرير وتوصيات دولة: {item['country']} (المؤشر المركب: {item['score_str']})</h3>
+                        <div style="background: {CCI_BG}; padding: 12px; border-radius: 8px; border-right: 4px solid {CCI_ORANGE_MID}; margin-top: 10px;">
+                            <p style="font-weight: bold; color: {CCI_NAVY}; margin-bottom: 6px; text-align: right;">🎯 التوصيات الاستراتيجية الموجهة:</p>
+                            <ul style="margin: 0; padding-right: 20px; color: #1E293B; line-height: 1.8; text-align: right;">
+                                <li>{item['recs'][0]}</li>
+                                <li>{item['recs'][1]}</li>
+                            </ul>
+                            <hr style="border: 0; border-top: 1px solid #CBD5E1; margin: 10px 0;">
+                            <p style="font-weight: bold; color: {CCI_NAVY}; margin-bottom: 6px; text-align: right;">💡 إضافات تحليلية استراتيجية عميقة ومخصصة:</p>
+                            <div style="color: #1E293B; line-height: 1.8; text-align: right; padding-right: 20px;">
+                                {item['deep']}
+                            </div>
+                        </div>
+                    </div>
+                    """
+                    st.markdown(card_html, unsafe_allow_html=True)
+            else:
+                st.info("🛡️ يرجى اختيار الدولة المسجلة والضغط على زر الإضافة لتثبيت التوصيات هنا.")
+            st.markdown('</div>', unsafe_allow_html=True)
+
+    st.markdown("<br>", unsafe_allow_html=True)
+    st.markdown(f'<div class="footer-copyright">جميع الحقوق محفوظة للدراسة البحثية © 2026</div>', unsafe_allow_html=True)
+
+# ------------------------------------------------------------------------------
+# التبويب الرابع: التقرير التنفيذي الموحد
+# ------------------------------------------------------------------------------
+with tab4:
+    st.markdown("""
+    <div dir="rtl" style="text-align: right;">
+        <h3>📑 أداة تصدير التقرير التنفيذي الموحد لسياسات الصناعات الثقافية والإبداعية</h3>
+        <p>ملخص استراتيجي شامل يدمج نتائج التشخيص الوصفي، التحليل العميق للمحاور، وشجرة نقاط الرفع لدونيلا ميدوز في تقرير موحد جاهز للعرض على القيادات العليا.</p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    if st.button("🔄 تحديث وتوليد التقرير التنفيذي الموحد", use_container_width=True, type="primary"):
+        if not st.session_state.history_state:
+            st.warning("📂 لا توجد بيانات مسجلة كافية حتى الآن. يرجى إدخال تشخيص دولة واحدة على الأقل في القسم الأول.")
+        else:
+            df_rep = pd.DataFrame(st.session_state.history_state).sort_values(
+                by="المؤشر المركب (AACRI)", ascending=False
+            ).reset_index(drop=True)
+
+            top_row = df_rep.iloc[0]
+            top_country = top_row["الدولة"]
+            top_score = top_row["المؤشر المركب (AACRI)"]
+            top_score_str = get_colored_score_html(top_score)
+            region_info = get_region_and_features(top_country)
+
+            cards_html_list = []
+            word_blocks_html = ""
+
+            for idx, row in df_rep.iterrows():
+                c_name = row['الدولة']
+                c_score = row['المؤشر المركب (AACRI)']
+                c_diag = row['التقييم المنظومي']
+
+                t_val = row['البنية التقنية (20%)']
+                e_val = row['الديناميكيات الاقتصادية (15%)']
+                h_val = row['رأس المال البشري (30%)']
+                r_val = row['البيئة التنظيمية والتشريعية (20%)']
+                c_val = row['المحددات الثقافية والهوياتية (15%)']
+
+                if c_score >= 80:
+                    specific_strategic_angle = f"تتمتع دولة ({c_name}) بأداء متقدم ومستدام ({c_score}%)، مما يمنحها ميزة قيادة التحالفات الرقمية الإقليمية، وتوطين النماذج التوليدية الضخمة، وتعظيم عوائد الاقتصاد البرتقالي المستند للابتكار المفتوح."
+                    specific_policy_action = f"تأسيس 'مجلس سيادي أعلى للذكاء الاصطناعي'، إطلاق مبادرات تصدير المعايير الثقافية، وتوظيف رأس المال البشري المتميز ({h_val}%)."
+                elif c_score >= 51:
+                    specific_strategic_angle = f"تسجل دولة ({c_name}) جاهزية متوسطة ({c_score}%) تواجه بعض الاختناقات الهيكلية في سلاسل القيمة الإبداعية والتشريعات التنظيمية؛ وهو ما يتطلب تدخلاً استباقياً لردم الفجوات."
+                    specific_policy_action = f"تنفيذ برامج إعادة تأهيل مكثفة (Upskilling) للكوادر العاملة، وتوسيع نطاق الحاضنات الاستثمارية لدعم الاقتصاد البرتقالي ({e_val}%)."
+                else:
+                    specific_strategic_angle = f"تظهر قراءة دولة ({c_name}) فجوة هيكلية حرجة ({c_score}%) تهدد باستبعاد الكوادر الوطنية من سوق العمل الرقمي وتستوجب خطط طوارئ عاجلة لترميم البنية التحتية."
+                    specific_policy_action = f"إعلان حالة طوارئ استثمارية لرفع سقف البنية التقنية المتدنية ({t_val}%) وتطوير أطر البيئة التشريعية المقدرة بـ ({r_val}%)."
+
+                matched_sims = [s_key for s_key in st.session_state.simulated_results_dict.keys() if s_key.startswith(c_name)]
+                if matched_sims:
+                    latest_sim_key = matched_sims[-1]
+                    sim_data_obj = st.session_state.simulated_results_dict[latest_sim_key]
+                    sim_detail = (
+                        f"تم تطبيق سيناريو ({sim_data_obj['scenario']})؛ "
+                        f"حيث بلغت القيمة المتوقعة للمؤشر ({sim_data_obj['simulated_val']}%) بصافي تغير قدره ({sim_data_obj['delta']:+.2f}). "
+                        f"<b>التحليل:</b> {sim_data_obj['analysis_text']} "
+                        f"<b>خطة التحرك:</b> {sim_data_obj['action_plan']}"
+                    )
+                else:
+                    sim_detail = (
+                        "<span style='background-color: #FEF3C7; color: #92400E; padding: 3px 8px; border-radius: 4px; font-weight: bold; border: 1px solid #FCD34D;'>"
+                        "⚠️ تنبيه توثيقي: لم يتم تسجيل أو تثبيت أي سيناريو استشرافي لهذا البلد في محاكي السياسات."
+                        "</span>"
+                    )
+
+                if c_name in st.session_state.decision_results_dict:
+                    dec_item = st.session_state.decision_results_dict[c_name]
+                    dec_detail = f"{dec_item['recs'][0]} — وكذلك: {dec_item['recs'][1]}"
+                else:
+                    dec_detail = (
+                        "<span style='background-color: #FEF3C7; color: #92400E; padding: 3px 8px; border-radius: 4px; font-weight: bold; border: 1px solid #FCD34D;'>"
+                        "⚠️ تنبيه توثيقي: لم يتم اعتماد أو تثبيت توصيات لوحة القرار والتطعيم الثقافي لهذا البلد."
+                        "</span>"
+                    )
+
+                single_card_html = f"""
+                <div style="background: #FFFFFF; padding: 22px; border-radius: 12px; border: 1.5px solid {CCI_ORANGE_MID}; margin-bottom: 18px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);" dir="rtl">
+                    <h4 style="color: {CCI_NAVY}; font-weight: bold; margin-top: 0; margin-bottom: 10px; font-size: 16.5px;">
+                        📌 التشخيص المنظومي والنتائج الاستراتيجية المستقلة لدولة: <span style="color: {CCI_ORANGE_MID};">{c_name}</span> (المؤشر المركب: {c_score}%)
+                    </h4>
+                    <p style="margin-bottom: 8px; color: #334155; font-size: 14px;"><b>التقييم التشخيصي الشامل:</b> {c_diag}</p>
+                    <div style="background: {CCI_BG}; padding: 12px; border-radius: 8px; margin-bottom: 10px; border-right: 4px solid {CCI_ORANGE_MID};">
+                        <p style="margin: 0 0 6px 0; font-weight: bold; color: {CCI_NAVY}; font-size: 13.5px;">• زاوية التحليل الاستراتيجي المتميزة:</p>
+                        <p style="margin: 0; color: #1E293B; font-size: 13.5px; line-height: 1.7;">{specific_strategic_angle}</p>
+                    </div>
+                    <ul style="margin: 0; padding-right: 20px; color: #1E293B; font-size: 13.5px; line-height: 1.8;">
+                        <li><b>محاور الجاهزية الذكية المرصودة:</b> البنية التقنية ({t_val}%) | رأس المال البشري ({h_val}%) | البيئة التشريعية ({r_val}%) | الاقتصاد البرتقالي ({e_val}%) | المحددات الثقافية ({c_val}%)</li>
+                        <li><b>المسار التنفيذي الموصى به:</b> {specific_policy_action}</li>
+                        <li style="margin-top: 8px;"><b>🔬 مخرجات محاكي السياسات الاستشرافي:</b><br>{sim_detail}</li>
+                        <li style="margin-top: 8px;"><b>🛡️ مخرجات لوحة دعم القرار والتطعيم الثقافي:</b><br>{dec_detail}</li>
+                    </ul>
+                </div>
+                """
+                cards_html_list.append(single_card_html)
+                word_blocks_html += single_card_html
+
+            st.markdown(f"""
+            <div dir="rtl" style="text-align: right; background: #FFFFFF; padding: 30px; border-radius: 14px; border: 2px solid {CCI_ORANGE_MID}; line-height: 1.9; box-shadow: 0 6px 20px rgba(0,0,0,0.08);">
+              <div style="text-align: center; border-bottom: 2px solid {CCI_ORANGE_MID}; padding-bottom: 15px; margin-bottom: 25px;">
+                <h2 style="color: {CCI_NAVY}; font-weight: 800; margin: 0;">📑 التقرير التنفيذي الموحد لسياسات الصناعات الثقافية والإبداعية العربية</h2>
+                <p style="color: #64748B; font-size: 14.5px; margin-top: 6px;">ملخص استراتيجي موجه للقيادات العليا وصناع القرار - بناءً على مخرجات الدراسة المنهجية والتفكير المنظومي (AACRI)</p>
+              </div>
+            """, unsafe_allow_html=True)
+
+            st.markdown(f"""
+            <div style="background: {CCI_BG}; padding: 18px; border-radius: 10px; border-right: 5px solid {CCI_ORANGE_MID}; margin-bottom: 25px;" dir="rtl">
+                <h4 style="color: {CCI_NAVY}; margin-top: 0;">🏆 مؤشرات الأداء العام والريادة الإقليمية (التصنيف الجغرافي والديموغرافي والتاريخي):</h4>
+                <p style="margin-bottom: 8px;">تتصدّر الدولة التالية قائمة الجاهزية الذكية وفق الترتيب التنازلي للمؤشر المركب: <span style="font-weight: bold; color: {CCI_ORANGE_MID};">{top_country}</span> بقيمة مركبة تبلغ {top_score_str}.</p>
+                <p style="margin-bottom: 8px; line-height: 1.8;"><b>الإطار الإقليمي والأبعاد الديموغرافية والتاريخية:</b> {region_info}</p>
+                <p style="margin: 0;">إجمالي الدول الخاضعة للتشخيص والتحليل المنظومي حتى الآن: <b>{len(df_rep)} دولة عربية</b>.</p>
+            </div>
+            """, unsafe_allow_html=True)
+
+            st.markdown("<h4 style='color: #0A192F; margin-bottom: 12px;'>📋 ترتيب الملخص التراكمي للدول:</h4>", unsafe_allow_html=True)
+            for idx, row in df_rep.iterrows():
+                s = row['المؤشر المركب (AACRI)']
+                s_str = get_colored_score_html(s)
+                summary_card = f"""
+                <div style="margin-bottom: 12px; line-height: 1.8; background: #F8FAFC; padding: 12px 16px; border-radius: 8px; border: 1px solid #E2E8F0;" dir="rtl">
+                    <b>المركز ({idx + 1}): {row['الدولة']}</b> — المؤشر المركب: {s_str} | البنية التقنية: {row['البنية التقنية (20%)']}% | رأس المال البشري: {row['رأس المال البشري (30%)']}% <br>
+                    <span style="color: #475569; font-size: 13.5px;"><b>التقييم التشخيصي:</b> {row['التقييم المنظومي']}</span>
+                </div>
+                """
+                st.markdown(summary_card, unsafe_allow_html=True)
+
+            for card_code in cards_html_list:
+                st.markdown(card_code, unsafe_allow_html=True)
+
+            st.markdown("""
+            </div>
+            """, unsafe_allow_html=True)
+
+            exec_body_html = f"""
+                <h3>🏆 مؤشرات الأداء العام والريادة الإقليمية:</h3>
+                <p>تتصدّر الدولة التالية قائمة الجاهزية الذكية وفق الترتيب التنازلي للمؤشر المركب: <b>{top_country}</b> بقيمة مركبة تبلغ {top_score_str}.</p>
+                <p><b>الإطار الإقليمي والأبعاد الديموغرافية والتاريخية:</b> {region_info}</p>
+                <p>إجمالي الدول الخاضعة للتشخيص والتحليل المنظومي حتى الآن: <b>{len(df_rep)} دولة عربية</b>.</p>
+                <hr>
+                <h3>📈 ملخص النتائج التحليلية التراكمية والمعمقة لكافة أقسام المنصة:</h3>
+                {word_blocks_html}
+                <p><b>يُنصح بالمراجعة الدقيقة للقرارات الاستراتيجية</b></p>
+            """
+            exec_docx_bytes, exec_ext, exec_mime = build_word_document(
+                "التقرير التنفيذي الموحد لسياسات الصناعات الثقافية والإبداعية العربية",
+                "ملخص استراتيجي موجه للقيادات العليا وصناع القرار (AACRI)",
+                exec_body_html,
+            )
+            st.download_button(
+                label="📥 تحميل التقرير التنفيذي في ملف مستند (Word)",
+                data=exec_docx_bytes,
+                file_name=f"التقرير_التنفيذي_للسياسات_الثقافية{exec_ext}",
+                mime=exec_mime,
+                use_container_width=True
+            )
+
+    st.markdown("<br>", unsafe_allow_html=True)
+    st.markdown(f'<div class="footer-copyright">جميع الحقوق محفوظة للدراسة البحثية © 2026</div>', unsafe_allow_html=True)
+
+# ------------------------------------------------------------------------------
+# التبويب الخامس: ملاحق المشروع والوثائق (PDF)
+# ------------------------------------------------------------------------------
+with tab5:
+    st.markdown("""
+    <div dir="rtl" style="text-align: right;">
+        <h3>📚 ملاحق المشروع والوثائق البحثية الداعمة (PDF)</h3>
+        <p>استعراض وتحميل ملاحق الدراسة الأساسية المرفقة مستودعياً بصيغة PDF لتمكين لجان التحكيم والباحثين من الاطلاع على التوثيق العلمي والمنهجي الكامل.</p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    appendices = [
+        {"title": "ملحق 1: الاستقراء الببليومتري ونمذجة الموضوعات وتشخيص الفجوة المعرفية", "filename": "1 ملحق .pdf"},
+        {"title": "ملحق 2: المسارات الفرعية لخرائط حلقات السببية (CLDs)", "filename": "2 ملحق.pdf"},
+        {"title": "ملحق 3: المصفوفة الإجرائية للمحاور الرئيسة والأبعاد الأساسية والأبعاد الفرعية والمتغيرات للمؤشر (AACRI)", "filename": "3 ملحق.pdf"},
+        {"title": "ملحق 4: المقارنات الزوجية (Pairwise Comparisons)", "filename": "4 ملحق.pdf"},
+        {"title": "ملحق 5: معادلات المؤشر المركب والتطبيع والقياس", "filename": "5 ملحق.pdf"},
+        {"title": "ملحق 6: بروتوكول الاختبار الميداني والوصول التفاعلي لمنصة 'منظومة القرار المتكاملة'", "filename": "6 ملحق.pdf"}
+    ]
+
+    for app in appendices:
+        with st.expander(f"📑 {app['title']}"):
+            file_path = app["filename"]
+            if os.path.exists(file_path):
+                st.success(f"✅ الملف متوفر وجاهز للتحميل: `{file_path}`")
+
+                with open(file_path, "rb") as f:
+                    pdf_bytes = f.read()
+                st.download_button(
+                    label=f"📥 تحميل {app['title']} (PDF)",
+                    data=pdf_bytes,
+                    file_name=file_path,
+                    mime="application/pdf",
+                    use_container_width=True,
+                    key=f"dl_{file_path}"
+                )
+            else:
+                st.warning(f"⚠️ تنبيه: الملف `{file_path}` غير موجود حالياً في مجلد المشروع الرئيسي على GitHub. تأكد من تطابق اسم الملف تماماً في المستودع.")
+
+    st.markdown(f'<div class="footer-copyright">جميع الحقوق محفوظة للدراسة البحثية © 2026</div>', unsafe_allow_html=True)
+
+# ------------------------------------------------------------------------------
+# التبويب السادس: دليل المستخدم الرسمي (User Guide)
+# ------------------------------------------------------------------------------
+with tab6:
+    st.markdown("""
+    <div dir="rtl" style="text-align: right;">
+        <h3>📖 دليل المستخدم الرسمي لمنصة "منظومة القرار المتكاملة" (PDF)</h3>
+        <p>استعراض وتحميل دليل المستخدم والتوثيق المنهجي الرسمي للمنصة بصيغة PDF لتمكين المحكمين والمستخدمين من الاطلاع الفوري.</p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    user_guide_filename = "دليل المستخدم.pdf"
+
+    with st.expander(f"📑 دليل المستخدم الرسمي للمنصة"):
+        if os.path.exists(user_guide_filename):
+            st.success(f"✅ ملف دليل المستخدم متوفر وجاهز للتحميل: `{user_guide_filename}`")
+
+            with open(user_guide_filename, "rb") as f:
+                pdf_bytes_ug = f.read()
+            st.download_button(
+                label="📥 تحميل دليل المستخدم الرسمي (PDF)",
+                data=pdf_bytes_ug,
+                file_name=user_guide_filename,
+                mime="application/pdf",
+                use_container_width=True,
+                key=f"dl_{user_guide_filename}"
+            )
+        else:
+            st.warning(f"⚠️ تنبيه: الملف `{user_guide_filename}` غير موجود حالياً في مجلد المشروع الرئيسي على GitHub. تأكد من تطابق اسم الملف تماماً في المستودع.")
+
+    st.markdown(f'<div class="footer-copyright">جميع الحقوق محفوظة للدراسة البحثية © 2026</div>', unsafe_allow_html=True)
+
+# ------------------------------------------------------------------------------
+# التبويب السابع: سجل الزوار والأفراد (مخصص للأدمن فقط)
+# ------------------------------------------------------------------------------
+if st.session_state.current_user == "admin" and tab_admin is not None:
+    with tab_admin:
+        st.markdown("""
+        <div dir="rtl" style="text-align: right;">
+            <h3>🔒 سجل الزوار والأفراد المسجلين (خاص بالأدمن فقط)</h3>
+            <p>يتيح لك هذا القسم متابعة جميع الزيارات القديمة والجديدة وتواريخ الدخول المسجلة بشكل دائم عبر ملف السيرفر.</p>
+        </div>
+        """, unsafe_allow_html=True)
+
+        visitors_data_list = load_visitors_log_from_file()
+        if visitors_data_list:
+            df_visitors = pd.DataFrame(visitors_data_list)
+            st.dataframe(df_visitors, use_container_width=True)
+
+            csv_visitors = df_visitors.to_csv(index=False).encode('utf-8-sig')
+            st.download_button(
+                label="📥 تحميل سجل الزوار والأفراد وعناوين IP (CSV)",
+                data=csv_visitors,
+                file_name="سجل_الزوار_وعناوين_IP.csv",
+                mime="text/csv",
+                use_container_width=True
+            )
+        else:
+            st.info("ℹ️ لا توجد سجلات زوار مسجلة حتى الآن في الملف الخارجي.")
+
+        st.markdown(f'<div class="footer-copyright">جميع الحقوق محفوظة للدراسة البحثية © 2026</div>', unsafe_allow_html=True)
