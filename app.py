@@ -799,209 +799,6 @@ html body [role="tablist"] [role="tab"][aria-selected="true"] {{
 TABS_RULES = TABS_RULES + TABS_COLOR_RULES
 TABS_CSS = f"<style id='cci-tabs-{UI_CSS_VERSION}'>{TABS_RULES}</style>"
 
-TABS_GUARD_JS = """
-(function () {
-  var W = window;
-  var P = (W.parent && W.parent !== W) ? W.parent : W;
-  var DOC = P.document;
-  if (W.__cciTabsObserver) { try { W.__cciTabsObserver.disconnect(); } catch (e) {} }
-  var BASE_BG = '%BASE_BG%';
-  var HOVER_BG = '%HOVER%';
-  var ACTIVE_BG = '%ACTIVE_BG%';
-  var GOLD = '%GOLD%';
-  var WHITE = '%WHITE%';
-  var SEL = '[role="tablist"] [role="tab"]';
-
-  function playSoundSafe(name) {
-    try {
-      if (P.__cciSound && typeof P.__cciSound.play === 'function') {
-        P.__cciSound.play(name);
-      } else if (W.__cciSound && typeof W.__cciSound.play === 'function') {
-        W.__cciSound.play(name);
-      }
-    } catch (e) {}
-  }
-
-  function setColor(el, c) {
-    el.style.setProperty('color', c, 'important');
-    el.style.setProperty('-webkit-text-fill-color', c, 'important');
-    el.style.setProperty('letter-spacing', '0', 'important');
-    el.style.setProperty('word-spacing', 'normal', 'important');
-  }
-
-  function paint(btn, hot) {
-    var sel = btn.getAttribute('aria-selected') === 'true';
-    var c = (sel || hot) ? WHITE : GOLD;
-    setColor(btn, c);
-    if (sel) {
-      btn.style.setProperty('background', ACTIVE_BG, 'important');
-    } else if (hot) {
-      btn.style.setProperty('background', HOVER_BG, 'important');
-    } else {
-      btn.style.setProperty('background', BASE_BG, 'important');
-    }
-    btn.querySelectorAll('*').forEach(function (n) { setColor(n, c); });
-  }
-
-  function saveActiveTabToUrl(idx) {
-    try {
-      var u = new URL(P.location.href);
-      u.searchParams.set('tab', String(idx));
-      P.history.replaceState({}, '', u.toString());
-    } catch (e) {}
-  }
-
-  function triggerNativeTabClick(tabEl) {
-    if (!tabEl) return;
-    try { tabEl.focus({ preventScroll: true }); } catch (e) { try { tabEl.focus(); } catch (e2) {} }
-    try {
-      tabEl.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, view: P }));
-      tabEl.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, view: P }));
-      tabEl.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, cancelable: true, view: P }));
-      tabEl.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true, view: P }));
-    } catch (e) {}
-    tabEl.click();
-  }
-
-  function goToTab(idx, shouldScroll) {
-    var tabs = DOC.querySelectorAll(SEL);
-    if (tabs && idx >= 0 && idx < tabs.length && tabs[idx]) {
-      playSoundSafe('nav');
-      triggerNativeTabClick(tabs[idx]);
-      saveActiveTabToUrl(idx);
-      setTimeout(run, 30);
-      setTimeout(run, 120);
-      setTimeout(run, 300);
-      if (P.innerWidth <= 768) {
-        try { tabs[idx].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' }); } catch (e) {}
-      }
-      if (shouldScroll) {
-        var tabList = DOC.querySelector('[role="tablist"]');
-        if (tabList) {
-          try { tabList.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
-        }
-      }
-    }
-  }
-
-  function restoreTabFromUrl() {
-    if (P.__cciTabRestored) return;
-    try {
-      var u = new URL(P.location.href);
-      var t = u.searchParams.get('tab');
-      if (t !== null && t !== '0') {
-        var idx = parseInt(t, 10);
-        var tabs = DOC.querySelectorAll(SEL);
-        if (!isNaN(idx) && tabs && tabs[idx]) {
-          P.__cciTabRestored = true;
-          triggerNativeTabClick(tabs[idx]);
-          setTimeout(run, 40);
-        }
-      } else {
-        P.__cciTabRestored = true;
-      }
-    } catch (e) {}
-  }
-
-  function cardToIndex(card) {
-    if (!card) return -1;
-    var raw = card.getAttribute('data-cci-tab') || card.getAttribute('data-tab-target');
-    var idx = parseInt(raw, 10);
-    if (!isNaN(idx)) return idx;
-    var all = Array.prototype.slice.call(DOC.querySelectorAll('.home-section-card, [data-cci-card], .section-card'));
-    var pos = all.indexOf(card);
-    return pos >= 0 ? pos + 1 : -1;
-  }
-
-  function findCard(ev) {
-    if (ev && ev.composedPath) {
-      var path = ev.composedPath();
-      for (var i = 0; i < path.length; i++) {
-        var node = path[i];
-        if (node && node.matches && node.matches('.home-section-card, [data-cci-card], .section-card')) {
-          return node;
-        }
-      }
-    }
-    if (!ev || !ev.target || !ev.target.closest) return null;
-    return ev.target.closest('.home-section-card, [data-cci-card], .section-card');
-  }
-
-  if (P.__cciCardDown)  DOC.removeEventListener('pointerdown', P.__cciCardDown, true);
-  if (P.__cciCardClick) DOC.removeEventListener('click', P.__cciCardClick, true);
-  if (P.__cciCardKey)   DOC.removeEventListener('keydown', P.__cciCardKey, true);
-
-  P.__cciCardDown = function (ev) {
-    var card = findCard(ev);
-    if (!card) return;
-    playSoundSafe('whoosh');
-  };
-  P.__cciCardClick = function (ev) {
-    var card = findCard(ev);
-    if (!card) return;
-    ev.preventDefault();
-    ev.stopPropagation();
-    var idx = cardToIndex(card);
-    if (idx >= 0) goToTab(idx, true);
-  };
-  P.__cciCardKey = function (ev) {
-    if (ev.key !== 'Enter' && ev.key !== ' ') return;
-    var card = findCard(ev);
-    if (!card) return;
-    ev.preventDefault();
-    ev.stopPropagation();
-    var idx = cardToIndex(card);
-    if (idx >= 0) goToTab(idx, true);
-  };
-  DOC.addEventListener('pointerdown', P.__cciCardDown, true);
-  DOC.addEventListener('click', P.__cciCardClick, true);
-  DOC.addEventListener('keydown', P.__cciCardKey, true);
-
-  function run() {
-    DOC.querySelectorAll('[data-baseweb="tab-highlight"], [data-baseweb="tab-border"]')
-      .forEach(function (el) { el.style.setProperty('display', 'none', 'important'); });
-
-    DOC.querySelectorAll(SEL).forEach(function (b, idx) {
-      b.setAttribute('data-tab-index', String(idx));
-      paint(b, b.matches(':hover'));
-      if (!b.__cciBound) {
-        b.__cciBound = 1;
-        b.addEventListener('pointerenter', function () { paint(b, true); });
-        b.addEventListener('pointerleave', function () { paint(b, false); });
-        b.addEventListener('pointerdown',  function () { paint(b, true); playSoundSafe('tin'); });
-        b.addEventListener('pointerup',    function () { paint(b, false); });
-        b.addEventListener('click', function () {
-          saveActiveTabToUrl(idx);
-          playSoundSafe('tin');
-          setTimeout(run, 0);
-          if (P.innerWidth <= 768) {
-            try { b.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' }); } catch (e) {}
-          }
-        });
-      }
-    });
-  }
-
-  var queued = false;
-  function schedule() {
-    if (queued) return;
-    queued = true;
-    P.requestAnimationFrame(function () { queued = false; run(); });
-  }
-
-  run();
-  setTimeout(function () { restoreTabFromUrl(); run(); }, 120);
-  setTimeout(run, 400);
-  setTimeout(run, 900);
-
-  W.__cciTabsObserver = new MutationObserver(schedule);
-  W.__cciTabsObserver.observe(DOC.body, {
-    childList: true, subtree: true,
-    attributes: true, attributeFilter: ['aria-selected']
-  });
-})();
-"""
-
 SOUND_JS = r"""
 (function () {
   var W = (window.parent && window.parent !== window) ? window.parent : window;
@@ -1045,22 +842,21 @@ SOUND_JS = r"""
   function unlock() {
     var c = getCtx();
     if (!c) return;
+    if (c.state === 'suspended') {
+      var p = c.resume();
+      if (p && p.catch) p.catch(function () {});
+    }
+    if (unlocked) return;
     try {
-      if (c.state === 'suspended') {
-        var p = c.resume();
-        if (p && p.catch) p.catch(function () {});
-      }
-      if (!unlocked) {
-        var b = c.createBuffer(1, 1, 22050), s = c.createBufferSource();
-        s.buffer = b; s.connect(master); s.start(0);
-        unlocked = true;
-      }
+      var b = c.createBuffer(1, 1, 22050), s = c.createBufferSource();
+      s.buffer = b; s.connect(master); s.start(0);
+      unlocked = true;
     } catch (e) {}
   }
 
   function env(g, t, peak, dur) {
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(Math.max(peak, 0.0002), t + 0.004);
+    g.gain.exponentialRampToValueAtTime(Math.max(peak, 0.0002), t + 0.005);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   }
 
@@ -1076,15 +872,15 @@ SOUND_JS = r"""
   }
 
   var SOUNDS = {
-    tick: function (t) { tone('sine', 1900, 750, t, 0.05, 0.18, 3500); },
-    pop:  function (t) { tone('sine', 560, 240, t, 0.09, 0.22, 2500); },
+    tick: function (t) { tone('sine', 1900, 750, t, 0.055, 0.18, 3500); },
+    pop:  function (t) { tone('sine', 560, 240, t, 0.095, 0.22, 2500); },
     tin:  function (t) {
-      tone('sine', 1320, 1320, t, 0.20, 0.13, 5000);
-      tone('sine', 1980, 1980, t, 0.14, 0.08, 6000);
+      tone('sine', 1320, 1320, t, 0.21, 0.13, 5000);
+      tone('sine', 1980, 1980, t, 0.15, 0.08, 6000);
     },
     nav:  function (t) {
-      tone('triangle', 880, 1175, t, 0.09, 0.16, 4200);
-      tone('sine', 1320, 1560, t + 0.055, 0.14, 0.11, 5000);
+      tone('triangle', 880, 1175, t, 0.095, 0.16, 4200);
+      tone('sine', 1320, 1560, t + 0.055, 0.15, 0.11, 5000);
     },
     whoosh: function (t) {
       if (!noiseBuf) {
@@ -1111,15 +907,14 @@ SOUND_JS = r"""
     lastAt = now;
     var c = getCtx();
     if (!c || !SOUNDS[name]) return;
-    try {
-      if (c.state === 'suspended') {
-        c.resume().then(function () {
-          try { SOUNDS[name](c.currentTime + 0.005); } catch (e) {}
-        }).catch(function () {});
-      } else {
-        SOUNDS[name](c.currentTime + 0.001);
-      }
-    } catch (e) {}
+    var fire = function () {
+      try { SOUNDS[name](c.currentTime + 0.005); } catch (e) {}
+    };
+    if (c.state === 'suspended') {
+      c.resume().then(fire).catch(fire);
+    } else {
+      fire();
+    }
   }
 
   var SEL = [
@@ -1211,6 +1006,7 @@ SOUND_JS = r"""
 
   W.__cciSound = {
     play: play,
+    unlock: unlock,
     dispose: function () {
       D.removeEventListener('pointerdown', onDown, true);
       D.removeEventListener('keydown', onKey, true);
@@ -1219,6 +1015,219 @@ SOUND_JS = r"""
       if (old) old.remove();
     }
   };
+})();
+"""
+
+TABS_GUARD_JS = """
+(function () {
+  var W = window;
+  var P = (W.parent && W.parent !== W) ? W.parent : W;
+  var DOC = P.document;
+  if (W.__cciTabsObserver) { try { W.__cciTabsObserver.disconnect(); } catch (e) {} }
+  var BASE_BG = '%BASE_BG%';
+  var HOVER_BG = '%HOVER%';
+  var ACTIVE_BG = '%ACTIVE_BG%';
+  var GOLD = '%GOLD%';
+  var WHITE = '%WHITE%';
+  var SEL = '[role="tablist"] [role="tab"]';
+
+  function playSoundSafe(name) {
+    try {
+      var snd = P.__cciSound || W.__cciSound;
+      if (snd) {
+        if (typeof snd.unlock === 'function') snd.unlock();
+        if (typeof snd.play === 'function') snd.play(name);
+      }
+    } catch (e) {}
+  }
+
+  function setColor(el, c) {
+    el.style.setProperty('color', c, 'important');
+    el.style.setProperty('-webkit-text-fill-color', c, 'important');
+    el.style.setProperty('letter-spacing', '0', 'important');
+    el.style.setProperty('word-spacing', 'normal', 'important');
+  }
+
+  function paint(btn, hot) {
+    var sel = btn.getAttribute('aria-selected') === 'true';
+    var c = (sel || hot) ? WHITE : GOLD;
+    setColor(btn, c);
+    if (sel) {
+      btn.style.setProperty('background', ACTIVE_BG, 'important');
+    } else if (hot) {
+      btn.style.setProperty('background', HOVER_BG, 'important');
+    } else {
+      btn.style.setProperty('background', BASE_BG, 'important');
+    }
+    btn.querySelectorAll('*').forEach(function (n) { setColor(n, c); });
+  }
+
+  function saveActiveTabToUrl(idx) {
+    try {
+      var u = new URL(P.location.href);
+      u.searchParams.set('tab', String(idx));
+      P.history.replaceState({}, '', u.toString());
+    } catch (e) {}
+  }
+
+  function triggerNativeTabClick(tabEl) {
+    if (!tabEl) return;
+    try { tabEl.focus({ preventScroll: true }); } catch (e) { try { tabEl.focus(); } catch (e2) {} }
+    try {
+      tabEl.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, view: P }));
+    } catch (e) {}
+    tabEl.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, view: P }));
+    tabEl.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, cancelable: true, view: P }));
+    tabEl.click();
+  }
+
+  function getTabList() {
+    return DOC.querySelector('[data-testid="stTabs"] [role="tablist"]') || DOC.querySelector('[role="tablist"]');
+  }
+
+  function getTabs() {
+    var tl = getTabList();
+    if (tl) {
+      var found = tl.querySelectorAll('[role="tab"]');
+      if (found && found.length) return found;
+    }
+    return DOC.querySelectorAll(SEL);
+  }
+
+  function goToTab(idx, shouldScroll) {
+    var tabs = getTabs();
+    if (tabs && idx >= 0 && idx < tabs.length && tabs[idx]) {
+      playSoundSafe('nav');
+      triggerNativeTabClick(tabs[idx]);
+      saveActiveTabToUrl(idx);
+      setTimeout(run, 30);
+      setTimeout(run, 140);
+      setTimeout(function () {
+        var cur = getTabs();
+        if (cur && cur[idx] && cur[idx].getAttribute('aria-selected') !== 'true') {
+          triggerNativeTabClick(cur[idx]);
+        }
+        run();
+      }, 280);
+      if (P.innerWidth <= 768) {
+        try { tabs[idx].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' }); } catch (e) {}
+      }
+      if (shouldScroll) {
+        var tabList = getTabList();
+        if (tabList) {
+          try { tabList.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+        }
+      }
+    }
+  }
+
+  function restoreTabFromUrl() {
+    if (P.__cciTabRestored) return;
+    try {
+      var u = new URL(P.location.href);
+      var t = u.searchParams.get('tab');
+      if (t !== null && t !== '0') {
+        var idx = parseInt(t, 10);
+        var tabs = getTabs();
+        if (!isNaN(idx) && tabs && tabs[idx]) {
+          P.__cciTabRestored = true;
+          triggerNativeTabClick(tabs[idx]);
+          setTimeout(run, 50);
+        }
+      } else {
+        P.__cciTabRestored = true;
+      }
+    } catch (e) {}
+  }
+
+  function cardToIndex(card) {
+    var raw = card.getAttribute('data-cci-tab') || card.getAttribute('data-tab-target');
+    var idx = parseInt(raw, 10);
+    if (!isNaN(idx)) return idx;
+    var all = Array.prototype.slice.call(DOC.querySelectorAll('.home-section-card, [data-cci-card], .section-card'));
+    var pos = all.indexOf(card);
+    return pos >= 0 ? pos + 1 : -1;
+  }
+
+  function findCard(ev) {
+    if (ev && ev.composedPath) {
+      var path = ev.composedPath();
+      for (var i = 0; i < path.length; i++) {
+        var el = path[i];
+        if (el && el.matches && el.matches('.home-section-card, [data-cci-card], .section-card')) {
+          return el;
+        }
+      }
+    }
+    if (!ev || !ev.target || !ev.target.closest) return null;
+    return ev.target.closest('.home-section-card, [data-cci-card], .section-card');
+  }
+
+  if (P.__cciCardClick) DOC.removeEventListener('click', P.__cciCardClick, true);
+  if (P.__cciCardKey)   DOC.removeEventListener('keydown', P.__cciCardKey, true);
+
+  P.__cciCardClick = function (ev) {
+    var card = findCard(ev);
+    if (!card) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    var idx = cardToIndex(card);
+    if (idx >= 0) goToTab(idx, true);
+  };
+  P.__cciCardKey = function (ev) {
+    if (ev.key !== 'Enter' && ev.key !== ' ') return;
+    var card = findCard(ev);
+    if (!card) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    var idx = cardToIndex(card);
+    if (idx >= 0) goToTab(idx, true);
+  };
+  DOC.addEventListener('click', P.__cciCardClick, true);
+  DOC.addEventListener('keydown', P.__cciCardKey, true);
+
+  function run() {
+    DOC.querySelectorAll('[data-baseweb="tab-highlight"], [data-baseweb="tab-border"]')
+      .forEach(function (el) { el.style.setProperty('display', 'none', 'important'); });
+
+    getTabs().forEach(function (b, idx) {
+      b.setAttribute('data-tab-index', String(idx));
+      paint(b, b.matches(':hover'));
+      if (!b.__cciBound) {
+        b.__cciBound = 1;
+        b.addEventListener('pointerenter', function () { paint(b, true); });
+        b.addEventListener('pointerleave', function () { paint(b, false); });
+        b.addEventListener('pointerdown',  function () { paint(b, true); playSoundSafe('tin'); });
+        b.addEventListener('pointerup',    function () { paint(b, false); });
+        b.addEventListener('click', function () {
+          saveActiveTabToUrl(idx);
+          playSoundSafe('tin');
+          setTimeout(run, 0);
+          if (P.innerWidth <= 768) {
+            try { b.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' }); } catch (e) {}
+          }
+        });
+      }
+    });
+  }
+
+  var queued = false;
+  function schedule() {
+    if (queued) return;
+    queued = true;
+    P.requestAnimationFrame(function () { queued = false; run(); });
+  }
+
+  run();
+  setTimeout(function () { restoreTabFromUrl(); run(); }, 120);
+  setTimeout(run, 400);
+  setTimeout(run, 900);
+
+  W.__cciTabsObserver = new MutationObserver(schedule);
+  W.__cciTabsObserver.observe(DOC.body, {
+    childList: true, subtree: true,
+    attributes: true, attributeFilter: ['aria-selected']
+  });
 })();
 """
 
@@ -1250,20 +1259,20 @@ def inject_tabs_css():
             st.textContent = {json.dumps(TABS_RULES)};
             doc.head.appendChild(st);
 
-            var sc = doc.createElement('script');
-            sc.id = 'cci-tabs-guard-{UI_CSS_VERSION}';
-            sc.textContent = {json.dumps(guard_js)};
-            doc.head.appendChild(sc);
-
             var ss = doc.createElement('script');
             ss.id = 'cci-sound-{UI_CSS_VERSION}';
             ss.textContent = {json.dumps(SOUND_JS)};
             doc.head.appendChild(ss);
+
+            var sc = doc.createElement('script');
+            sc.id = 'cci-tabs-guard-{UI_CSS_VERSION}';
+            sc.textContent = {json.dumps(guard_js)};
+            doc.head.appendChild(sc);
         }})();
         </script>
         """,
-        height=0,
-        width=0,
+        height=1,
+        width=1,
     )
 
 
@@ -3402,6 +3411,3 @@ if st.session_state.current_user == "admin" and tab_admin is not None:
             st.info("ℹ️ لا توجد سجلات زوار مسجلة حتى الآن في الملف الخارجي.")
 
         st.markdown(f'<div class="footer-copyright">جميع الحقوق محفوظة للدراسة البحثية © 2026</div>', unsafe_allow_html=True)
-
-sync_session_browser_backup()
-inject_tabs_css()
