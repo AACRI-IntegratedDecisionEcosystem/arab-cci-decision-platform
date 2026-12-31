@@ -84,7 +84,7 @@ CCI_NAVY_HOVER = "#162A4A"     # درجة تمرير متناسقة مع الخ�
 CCI_GOLD_BRIGHT = "#FBBF24"    # لون ذهبي مشرق في الوضع العادي
 CCI_WHITE_ACTIVE = "#FFFFFF"   # لون أبيض واضح عند المرور / الضغط / التحديد
 CCI_BG = "#F8FAFC"             # خلفية ناعمة
-UI_CSS_VERSION = "cci-tabs-v24"
+UI_CSS_VERSION = "cci-tabs-v25"
 
 # ==============================================================================
 # ألوان مستويات الجاهزية الثلاثة في شارت التشخيص المنظومي (Gauge - AACRI)
@@ -853,9 +853,13 @@ TABS_GUARD_JS = """
 
   function triggerNativeTabClick(tabEl) {
     if (!tabEl) return;
-    tabEl.focus();
-    tabEl.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, view: P }));
-    tabEl.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, cancelable: true, view: P }));
+    try { tabEl.focus({ preventScroll: true }); } catch (e) { try { tabEl.focus(); } catch (e2) {} }
+    try {
+      tabEl.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, view: P }));
+      tabEl.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, view: P }));
+      tabEl.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, cancelable: true, view: P }));
+      tabEl.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true, view: P }));
+    } catch (e) {}
     tabEl.click();
   }
 
@@ -867,6 +871,7 @@ TABS_GUARD_JS = """
       saveActiveTabToUrl(idx);
       setTimeout(run, 30);
       setTimeout(run, 120);
+      setTimeout(run, 300);
       if (P.innerWidth <= 768) {
         try { tabs[idx].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' }); } catch (e) {}
       }
@@ -899,7 +904,9 @@ TABS_GUARD_JS = """
   }
 
   function cardToIndex(card) {
-    var idx = parseInt(card.getAttribute('data-cci-tab'), 10);
+    if (!card) return -1;
+    var raw = card.getAttribute('data-cci-tab') || card.getAttribute('data-tab-target');
+    var idx = parseInt(raw, 10);
     if (!isNaN(idx)) return idx;
     var all = Array.prototype.slice.call(DOC.querySelectorAll('.home-section-card, [data-cci-card], .section-card'));
     var pos = all.indexOf(card);
@@ -907,17 +914,33 @@ TABS_GUARD_JS = """
   }
 
   function findCard(ev) {
+    if (ev && ev.composedPath) {
+      var path = ev.composedPath();
+      for (var i = 0; i < path.length; i++) {
+        var node = path[i];
+        if (node && node.matches && node.matches('.home-section-card, [data-cci-card], .section-card')) {
+          return node;
+        }
+      }
+    }
     if (!ev || !ev.target || !ev.target.closest) return null;
     return ev.target.closest('.home-section-card, [data-cci-card], .section-card');
   }
 
+  if (P.__cciCardDown)  DOC.removeEventListener('pointerdown', P.__cciCardDown, true);
   if (P.__cciCardClick) DOC.removeEventListener('click', P.__cciCardClick, true);
   if (P.__cciCardKey)   DOC.removeEventListener('keydown', P.__cciCardKey, true);
 
+  P.__cciCardDown = function (ev) {
+    var card = findCard(ev);
+    if (!card) return;
+    playSoundSafe('whoosh');
+  };
   P.__cciCardClick = function (ev) {
     var card = findCard(ev);
     if (!card) return;
     ev.preventDefault();
+    ev.stopPropagation();
     var idx = cardToIndex(card);
     if (idx >= 0) goToTab(idx, true);
   };
@@ -926,9 +949,11 @@ TABS_GUARD_JS = """
     var card = findCard(ev);
     if (!card) return;
     ev.preventDefault();
+    ev.stopPropagation();
     var idx = cardToIndex(card);
     if (idx >= 0) goToTab(idx, true);
   };
+  DOC.addEventListener('pointerdown', P.__cciCardDown, true);
   DOC.addEventListener('click', P.__cciCardClick, true);
   DOC.addEventListener('keydown', P.__cciCardKey, true);
 
@@ -983,7 +1008,7 @@ SOUND_JS = r"""
   var D = W.document;
   if (W.__cciSound && W.__cciSound.dispose) { try { W.__cciSound.dispose(); } catch (e) {} }
 
-  var VOLUME = 0.65;
+  var VOLUME = 0.72;
   var MAP = {
     tab: 'tin',
     nav: 'nav',
@@ -994,7 +1019,7 @@ SOUND_JS = r"""
     control: 'tick'
   };
   var STORE_KEY = 'cci_sound_enabled';
-  var MIN_GAP_MS = 38;
+  var MIN_GAP_MS = 35;
 
   var ctx = null, master = null, noiseBuf = null, lastAt = 0, unlocked = false;
 
@@ -1018,13 +1043,18 @@ SOUND_JS = r"""
   }
 
   function unlock() {
-    if (unlocked) return;
     var c = getCtx();
     if (!c) return;
     try {
-      var b = c.createBuffer(1, 1, 22050), s = c.createBufferSource();
-      s.buffer = b; s.connect(master); s.start(0);
-      unlocked = true;
+      if (c.state === 'suspended') {
+        var p = c.resume();
+        if (p && p.catch) p.catch(function () {});
+      }
+      if (!unlocked) {
+        var b = c.createBuffer(1, 1, 22050), s = c.createBufferSource();
+        s.buffer = b; s.connect(master); s.start(0);
+        unlocked = true;
+      }
     } catch (e) {}
   }
 
@@ -1046,15 +1076,15 @@ SOUND_JS = r"""
   }
 
   var SOUNDS = {
-    tick: function (t) { tone('sine', 1900, 750, t, 0.05, 0.16, 3500); },
-    pop:  function (t) { tone('sine', 560, 240, t, 0.09, 0.20, 2500); },
+    tick: function (t) { tone('sine', 1900, 750, t, 0.05, 0.18, 3500); },
+    pop:  function (t) { tone('sine', 560, 240, t, 0.09, 0.22, 2500); },
     tin:  function (t) {
-      tone('sine', 1320, 1320, t, 0.20, 0.11, 5000);
-      tone('sine', 1980, 1980, t, 0.14, 0.06, 6000);
+      tone('sine', 1320, 1320, t, 0.20, 0.13, 5000);
+      tone('sine', 1980, 1980, t, 0.14, 0.08, 6000);
     },
     nav:  function (t) {
-      tone('triangle', 880, 1175, t, 0.09, 0.14, 4200);
-      tone('sine', 1320, 1560, t + 0.055, 0.14, 0.09, 5000);
+      tone('triangle', 880, 1175, t, 0.09, 0.16, 4200);
+      tone('sine', 1320, 1560, t + 0.055, 0.14, 0.11, 5000);
     },
     whoosh: function (t) {
       if (!noiseBuf) {
@@ -1068,7 +1098,7 @@ SOUND_JS = r"""
       f.type = 'bandpass'; f.Q.value = 1.1;
       f.frequency.setValueAtTime(350, t);
       f.frequency.exponentialRampToValueAtTime(2600, t + 0.2);
-      env(g, t, 0.14, 0.24);
+      env(g, t, 0.16, 0.24);
       s.connect(f); f.connect(g); g.connect(master);
       s.start(t); s.stop(t + 0.28);
     }
@@ -1081,7 +1111,15 @@ SOUND_JS = r"""
     lastAt = now;
     var c = getCtx();
     if (!c || !SOUNDS[name]) return;
-    try { SOUNDS[name](c.currentTime + 0.001); } catch (e) {}
+    try {
+      if (c.state === 'suspended') {
+        c.resume().then(function () {
+          try { SOUNDS[name](c.currentTime + 0.005); } catch (e) {}
+        }).catch(function () {});
+      } else {
+        SOUNDS[name](c.currentTime + 0.001);
+      }
+    } catch (e) {}
   }
 
   var SEL = [
@@ -3364,3 +3402,6 @@ if st.session_state.current_user == "admin" and tab_admin is not None:
             st.info("ℹ️ لا توجد سجلات زوار مسجلة حتى الآن في الملف الخارجي.")
 
         st.markdown(f'<div class="footer-copyright">جميع الحقوق محفوظة للدراسة البحثية © 2026</div>', unsafe_allow_html=True)
+
+sync_session_browser_backup()
+inject_tabs_css()
