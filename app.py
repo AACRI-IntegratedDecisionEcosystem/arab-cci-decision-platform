@@ -84,7 +84,7 @@ CCI_NAVY_HOVER = "#162A4A"     # درجة تمرير متناسقة مع الخ�
 CCI_GOLD_BRIGHT = "#FBBF24"    # لون ذهبي مشرق في الوضع العادي
 CCI_WHITE_ACTIVE = "#FFFFFF"   # لون أبيض واضح عند المرور / الضغط / التحديد
 CCI_BG = "#F8FAFC"             # خلفية ناعمة
-UI_CSS_VERSION = "cci-tabs-v23"
+UI_CSS_VERSION = "cci-tabs-v24"
 
 # ==============================================================================
 # ألوان مستويات الجاهزية الثلاثة في شارت التشخيص المنظومي (Gauge - AACRI)
@@ -802,7 +802,8 @@ TABS_CSS = f"<style id='cci-tabs-{UI_CSS_VERSION}'>{TABS_RULES}</style>"
 TABS_GUARD_JS = """
 (function () {
   var W = window;
-  var P = window;
+  var P = (W.parent && W.parent !== W) ? W.parent : W;
+  var DOC = P.document;
   if (W.__cciTabsObserver) { try { W.__cciTabsObserver.disconnect(); } catch (e) {} }
   var BASE_BG = '%BASE_BG%';
   var HOVER_BG = '%HOVER%';
@@ -810,6 +811,16 @@ TABS_GUARD_JS = """
   var GOLD = '%GOLD%';
   var WHITE = '%WHITE%';
   var SEL = '[role="tablist"] [role="tab"]';
+
+  function playSoundSafe(name) {
+    try {
+      if (P.__cciSound && typeof P.__cciSound.play === 'function') {
+        P.__cciSound.play(name);
+      } else if (W.__cciSound && typeof W.__cciSound.play === 'function') {
+        W.__cciSound.play(name);
+      }
+    } catch (e) {}
+  }
 
   function setColor(el, c) {
     el.style.setProperty('color', c, 'important');
@@ -849,8 +860,9 @@ TABS_GUARD_JS = """
   }
 
   function goToTab(idx, shouldScroll) {
-    var tabs = P.document.querySelectorAll(SEL);
+    var tabs = DOC.querySelectorAll(SEL);
     if (tabs && idx >= 0 && idx < tabs.length && tabs[idx]) {
+      playSoundSafe('nav');
       triggerNativeTabClick(tabs[idx]);
       saveActiveTabToUrl(idx);
       setTimeout(run, 30);
@@ -859,7 +871,7 @@ TABS_GUARD_JS = """
         try { tabs[idx].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' }); } catch (e) {}
       }
       if (shouldScroll) {
-        var tabList = P.document.querySelector('[role="tablist"]');
+        var tabList = DOC.querySelector('[role="tablist"]');
         if (tabList) {
           try { tabList.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
         }
@@ -874,7 +886,7 @@ TABS_GUARD_JS = """
       var t = u.searchParams.get('tab');
       if (t !== null && t !== '0') {
         var idx = parseInt(t, 10);
-        var tabs = P.document.querySelectorAll(SEL);
+        var tabs = DOC.querySelectorAll(SEL);
         if (!isNaN(idx) && tabs && tabs[idx]) {
           P.__cciTabRestored = true;
           triggerNativeTabClick(tabs[idx]);
@@ -889,15 +901,18 @@ TABS_GUARD_JS = """
   function cardToIndex(card) {
     var idx = parseInt(card.getAttribute('data-cci-tab'), 10);
     if (!isNaN(idx)) return idx;
-    var all = Array.prototype.slice.call(P.document.querySelectorAll('.home-section-card'));
+    var all = Array.prototype.slice.call(DOC.querySelectorAll('.home-section-card, [data-cci-card], .section-card'));
     var pos = all.indexOf(card);
     return pos >= 0 ? pos + 1 : -1;
   }
+
   function findCard(ev) {
-    return ev.target && ev.target.closest ? ev.target.closest('.home-section-card') : null;
+    if (!ev || !ev.target || !ev.target.closest) return null;
+    return ev.target.closest('.home-section-card, [data-cci-card], .section-card');
   }
-  if (P.__cciCardClick) P.document.removeEventListener('click', P.__cciCardClick, true);
-  if (P.__cciCardKey)   P.document.removeEventListener('keydown', P.__cciCardKey, true);
+
+  if (P.__cciCardClick) DOC.removeEventListener('click', P.__cciCardClick, true);
+  if (P.__cciCardKey)   DOC.removeEventListener('keydown', P.__cciCardKey, true);
 
   P.__cciCardClick = function (ev) {
     var card = findCard(ev);
@@ -914,24 +929,25 @@ TABS_GUARD_JS = """
     var idx = cardToIndex(card);
     if (idx >= 0) goToTab(idx, true);
   };
-  P.document.addEventListener('click', P.__cciCardClick, true);
-  P.document.addEventListener('keydown', P.__cciCardKey, true);
+  DOC.addEventListener('click', P.__cciCardClick, true);
+  DOC.addEventListener('keydown', P.__cciCardKey, true);
 
   function run() {
-    P.document.querySelectorAll('[data-baseweb="tab-highlight"], [data-baseweb="tab-border"]')
+    DOC.querySelectorAll('[data-baseweb="tab-highlight"], [data-baseweb="tab-border"]')
       .forEach(function (el) { el.style.setProperty('display', 'none', 'important'); });
 
-    P.document.querySelectorAll(SEL).forEach(function (b, idx) {
+    DOC.querySelectorAll(SEL).forEach(function (b, idx) {
       b.setAttribute('data-tab-index', String(idx));
       paint(b, b.matches(':hover'));
       if (!b.__cciBound) {
         b.__cciBound = 1;
         b.addEventListener('pointerenter', function () { paint(b, true); });
         b.addEventListener('pointerleave', function () { paint(b, false); });
-        b.addEventListener('pointerdown',  function () { paint(b, true); });
+        b.addEventListener('pointerdown',  function () { paint(b, true); playSoundSafe('tin'); });
         b.addEventListener('pointerup',    function () { paint(b, false); });
         b.addEventListener('click', function () {
           saveActiveTabToUrl(idx);
+          playSoundSafe('tin');
           setTimeout(run, 0);
           if (P.innerWidth <= 768) {
             try { b.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' }); } catch (e) {}
@@ -954,7 +970,7 @@ TABS_GUARD_JS = """
   setTimeout(run, 900);
 
   W.__cciTabsObserver = new MutationObserver(schedule);
-  W.__cciTabsObserver.observe(P.document.body, {
+  W.__cciTabsObserver.observe(DOC.body, {
     childList: true, subtree: true,
     attributes: true, attributeFilter: ['aria-selected']
   });
@@ -963,13 +979,22 @@ TABS_GUARD_JS = """
 
 SOUND_JS = r"""
 (function () {
-  var W = window, D = document;
+  var W = (window.parent && window.parent !== window) ? window.parent : window;
+  var D = W.document;
   if (W.__cciSound && W.__cciSound.dispose) { try { W.__cciSound.dispose(); } catch (e) {} }
 
-  var VOLUME = 0.6;
-  var MAP = { tab: 'tin', card: 'whoosh', summary: 'pop', download: 'pop', button: 'tick', control: 'tick' };
+  var VOLUME = 0.65;
+  var MAP = {
+    tab: 'tin',
+    nav: 'nav',
+    card: 'whoosh',
+    summary: 'pop',
+    download: 'pop',
+    button: 'tick',
+    control: 'tick'
+  };
   var STORE_KEY = 'cci_sound_enabled';
-  var MIN_GAP_MS = 45;
+  var MIN_GAP_MS = 38;
 
   var ctx = null, master = null, noiseBuf = null, lastAt = 0, unlocked = false;
 
@@ -978,7 +1003,7 @@ SOUND_JS = r"""
 
   function getCtx() {
     if (!ctx) {
-      var AC = W.AudioContext || W.webkitAudioContext;
+      var AC = W.AudioContext || W.webkitAudioContext || window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
       ctx = new AC();
       master = ctx.createGain();
@@ -1023,7 +1048,14 @@ SOUND_JS = r"""
   var SOUNDS = {
     tick: function (t) { tone('sine', 1900, 750, t, 0.05, 0.16, 3500); },
     pop:  function (t) { tone('sine', 560, 240, t, 0.09, 0.20, 2500); },
-    tin:  function (t) { tone('sine', 1320, 1320, t, 0.22, 0.10, 5000); tone('sine', 1980, 1980, t, 0.16, 0.05, 6000); },
+    tin:  function (t) {
+      tone('sine', 1320, 1320, t, 0.20, 0.11, 5000);
+      tone('sine', 1980, 1980, t, 0.14, 0.06, 6000);
+    },
+    nav:  function (t) {
+      tone('triangle', 880, 1175, t, 0.09, 0.14, 4200);
+      tone('sine', 1320, 1560, t + 0.055, 0.14, 0.09, 5000);
+    },
     whoosh: function (t) {
       if (!noiseBuf) {
         var n = Math.floor(ctx.sampleRate * 0.3);
@@ -1052,31 +1084,60 @@ SOUND_JS = r"""
     try { SOUNDS[name](c.currentTime + 0.001); } catch (e) {}
   }
 
-  var SEL = 'button, [role="tab"], [role="button"], [role="option"], .home-section-card, summary, ' +
-            '[data-baseweb="select"], label[data-baseweb="radio"], label[data-baseweb="checkbox"]';
+  var SEL = [
+    'button', '[role="tab"]', '[role="button"]', '[role="option"]', '[role="menuitem"]',
+    '.home-section-card', '[data-cci-card]', '.section-card', 'summary', 'details',
+    '.stDownloadButton', '[data-testid="stDownloadButton"]',
+    '[data-baseweb="select"]', 'label[data-baseweb="radio"]', 'label[data-baseweb="checkbox"]',
+    'input[type="checkbox"]', 'input[type="radio"]', 'a[href]'
+  ].join(', ');
+
+  function isSectionsOrFlowTrigger(el) {
+    if (!el || !el.closest) return false;
+    if (el.closest('.home-section-card, [data-cci-card], .section-card, .aacri-dim-dropdown')) return true;
+    var txt = (el.textContent || '').trim();
+    return txt.indexOf('أقسام المنصة') !== -1 || txt.indexOf('آلية العمل') !== -1;
+  }
 
   function classify(el) {
     if (el.closest('#cci-sound-toggle')) return null;
     if (el.closest('[role="tab"]')) return MAP.tab;
-    if (el.closest('.home-section-card')) return MAP.card;
-    if (el.closest('summary')) return MAP.summary;
+    if (isSectionsOrFlowTrigger(el)) return MAP.card;
+    if (el.closest('summary, details')) return MAP.summary;
     if (el.closest('.stDownloadButton, [data-testid="stDownloadButton"]')) return MAP.download;
-    if (el.closest('button, [role="button"]')) return MAP.button;
+    if (el.closest('button, [role="button"], a[href]')) return MAP.button;
     return MAP.control;
   }
 
+  function resolveTarget(ev) {
+    if (ev.composedPath) {
+      var path = ev.composedPath();
+      for (var i = 0; i < path.length; i++) {
+        var node = path[i];
+        if (node && node.matches && node.matches(SEL)) return node;
+      }
+    }
+    return (ev.target && ev.target.closest) ? ev.target.closest(SEL) : null;
+  }
+
   function handle(target) {
-    if (!target || !target.closest) return;
-    var el = target.closest(SEL);
-    if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true') return;
-    var name = classify(el);
+    if (!target || target.disabled || target.getAttribute('aria-disabled') === 'true') return;
+    var name = classify(target);
     if (name) play(name);
   }
 
-  function onDown(ev) { unlock(); handle(ev.target); }
+  function onDown(ev) { unlock(); handle(resolveTarget(ev)); }
   function onKey(ev) {
-    if (ev.key !== 'Enter' && ev.key !== ' ') return;
-    handle(D.activeElement);
+    var k = ev.key;
+    var isNavKey = (k === 'Enter' || k === ' ' || k === 'ArrowLeft' || k === 'ArrowRight' || k === 'Home' || k === 'End');
+    if (!isNavKey) return;
+    unlock();
+    var active = D.activeElement;
+    if (active && active.closest && active.closest('[role="tab"]')) {
+      play('tin');
+      return;
+    }
+    handle(active);
   }
 
   function buildToggle() {
@@ -1086,20 +1147,21 @@ SOUND_JS = r"""
     b.id = 'cci-sound-toggle';
     b.type = 'button';
     b.setAttribute('aria-label', 'تشغيل أو كتم أصوات المنصة');
-    b.style.cssText = 'position:fixed;bottom:14px;left:14px;z-index:99999;width:38px;height:38px;' +
-      'border-radius:50%;border:1.5px solid #FBBF24;background:#0A192F;color:#FBBF24;font-size:17px;' +
-      'line-height:1;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.25);padding:0;' +
+    b.style.cssText = 'position:fixed;bottom:14px;left:14px;z-index:2147483647;width:40px;height:40px;' +
+      'border-radius:50%;border:1.5px solid #FBBF24;background:#0A192F;color:#FBBF24;font-size:18px;' +
+      'line-height:1;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.3);padding:0;' +
       'display:flex;align-items:center;justify-content:center;';
     function paint() {
       b.textContent = enabled() ? '🔊' : '🔇';
       b.title = enabled() ? 'كتم الأصوات' : 'تشغيل الأصوات';
     }
     paint();
-    b.addEventListener('click', function () {
+    b.addEventListener('click', function (e) {
+      e.stopPropagation();
       var on = !enabled();
       setEnabled(on);
       paint();
-      if (on) { unlock(); play('pop'); }
+      if (on) { unlock(); play('nav'); }
     });
     D.body.appendChild(b);
   }
@@ -2068,6 +2130,7 @@ if not st.session_state.authenticated:
         st.session_state.current_user = "user"
 
 if not st.session_state.authenticated:
+    inject_tabs_css()
     col1, col2, col3 = st.columns([1, 2, 1])
     with col2:
         st.markdown("<br>", unsafe_allow_html=True)
